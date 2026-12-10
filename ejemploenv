@@ -1,0 +1,25 @@
+# PostgreSQL
+POSTGRES_USER=root
+POSTGRES_PASSWORD=cambia_esta_password
+POSTGRES_DB=db_serrania_marketplace
+POSTGRES_PORT=5432
+
+# MongoDB
+MONGO_INITDB_ROOT_USERNAME=root
+MONGO_INITDB_ROOT_PASSWORD=cambia_esta_password
+MONGO_DB_NAME=serrania_marketplace
+MONGO_PORT=27017
+
+# Mongo Express
+ME_CONFIG_BASICAUTH_USERNAME=root
+ME_CONFIG_BASICAUTH_PASSWORD=cambia_esta_password
+ME_PORT=8081
+
+# API
+API_PORT=8000
+JWT_SECRET=cambia_este_secreto_largo
+
+# pgAdmin
+PGADMIN_EMAIL=correo@ejemplo.com
+PGADMIN_PASSWORD=cambia_esta_password
+PGADMIN_PORT=5050
