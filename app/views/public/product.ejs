@@ -1,0 +1,205 @@
+<%- include('../partials/header') %>
+
+<div class="shell page-head" style="padding-bottom:0">
+  <nav class="breadcrumbs" aria-label="Ruta">
+    <a href="/">Inicio</a><span>/</span>
+    <a href="/catalogo">Catálogo</a><span>/</span>
+    <% if (product.categories && product.categories.length) { %>
+      <a href="/catalogo?categoria=<%= product.categories[0].ID %>"><%= product.categories[0].name %></a><span>/</span>
+    <% } %>
+    <span aria-current="page"><%= product.name %></span>
+  </nav>
+</div>
+
+<div class="shell product-detail">
+  <div>
+    <div class="gallery__main">
+      <img id="gallery-main" src="<%= product.images[0] ? product.images[0].image_url : '/img/products/placeholder.svg' %>" alt="<%= product.name %>">
+    </div>
+    <% if (product.images.length > 1) { %>
+      <div class="gallery__thumbs">
+        <% product.images.forEach(function (image, index) { %>
+          <button type="button" data-gallery-thumb data-src="<%= image.image_url %>" class="<%= index === 0 ? 'is-active' : '' %>" aria-label="Ver imagen <%= index + 1 %>">
+            <img src="<%= image.image_url %>" alt="<%= image.alt_text || product.name %>" loading="lazy">
+          </button>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <% if (product.qr_code) { %>
+      <div class="cert-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9L3.5 8.2l5.9-.8z"/></svg>
+        <div>
+          <strong>Pieza con certificado de autenticidad</strong>
+          <span>Verifica el código <a href="/autenticidad/<%= encodeURIComponent(product.qr_code) %>"><%= product.qr_code.slice(0, 18) %>…</a></span>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="product-info">
+    <span class="eyebrow"><%= product.region_name %> · <%= product.technique_name || 'Artesanía tradicional' %></span>
+    <h1><%= product.name %></h1>
+    <p class="muted" style="margin-bottom:.6rem">
+      <% if (product.categories && product.categories.length) { %>
+        <% product.categories.forEach(function (category, index) { %><%= index ? ' · ' : '' %><a href="/catalogo?categoria=<%= category.ID %>"><%= category.name %></a><% }); %>
+      <% } %>
+    </p>
+
+    <div class="product-info__price">
+      <strong><%= format.money(product.price) %></strong>
+      <span>MXN · IVA incluido</span>
+    </div>
+
+    <div class="stock-line">
+      <% if (product.stock > 5) { %>
+        <span class="stock-dot"></span> Disponible · <%= product.stock %> piezas en el taller
+      <% } else if (product.stock > 0) { %>
+        <span class="stock-dot low"></span> Últimas <%= product.stock %> piezas disponibles
+      <% } else { %>
+        <span class="stock-dot out"></span> Pieza agotada por el momento
+      <% } %>
+    </div>
+
+    <a class="seller-box" href="/artesano/<%= product.artisan_ID %>">
+      <img src="<%= product.profile_photo_url || '/img/artisans/a1.svg' %>" alt="">
+      <span class="seller-box__text">
+        <strong><%= product.workshop_name %></strong>
+        <span><%= product.artisan_first_name %> <%= product.artisan_last_name %> · <%= product.region_name %></span>
+      </span>
+      <% if (product.verified) { %><span class="badge badge--ok">Verificado</span><% } %>
+    </a>
+
+    <div class="buy-box">
+      <% if (product.stock > 0 && product.publication_status === 'Publicado') { %>
+        <% if (user && user.role === 'Cliente') { %>
+          <form action="/carrito/agregar" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="productId" value="<%= product.ID %>">
+            <input type="hidden" name="redirect" value="carrito">
+            <div class="buy-box__row">
+              <div class="qty-stepper" data-stepper>
+                <button type="button" data-step="down" aria-label="Quitar una pieza">−</button>
+                <input type="number" name="quantity" value="1" min="1" max="<%= Math.min(product.stock, 50) %>" aria-label="Cantidad">
+                <button type="button" data-step="up" aria-label="Agregar una pieza">+</button>
+              </div>
+              <button class="btn btn--primary btn--lg" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/></svg>
+                Agregar al carrito
+              </button>
+            </div>
+          </form>
+        <% } else if (user) { %>
+          <div class="notice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>Estás en una cuenta de <%= user.role %>. Para comprar necesitas una cuenta de cliente.</span>
+          </div>
+        <% } else { %>
+          <a class="btn btn--primary btn--lg btn--block" href="/login?next=<%= encodeURIComponent('/producto/' + product.ID) %>">Inicia sesión para comprar</a>
+        <% } %>
+      <% } else { %>
+        <button class="btn btn--soft btn--lg btn--block" type="button" disabled>Pieza no disponible</button>
+      <% } %>
+
+      <ul class="buy-perks">
+        <li><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg> Envío gratis desde $1,500 · guía rastreable</li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg> Pago protegido en pasarela sandbox</li>
+        <li><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg> Certificado de autenticidad con QR</li>
+      </ul>
+    </div>
+
+    <div class="tabs">
+      <div class="tabs__nav" role="tablist">
+        <button type="button" class="is-active" data-tab="tab-description" role="tab" aria-selected="true">Descripción</button>
+        <button type="button" data-tab="tab-details" role="tab" aria-selected="false">Ficha técnica</button>
+        <button type="button" data-tab="tab-authenticity" role="tab" aria-selected="false">Autenticidad</button>
+        <button type="button" data-tab="tab-shipping" role="tab" aria-selected="false">Envío</button>
+      </div>
+
+      <div class="tabs__panel is-active prose" id="tab-description">
+        <p><%= product.description %></p>
+        <% if (product.creator_story) { %>
+          <h3>Historia de la pieza</h3>
+          <p><%= product.creator_story %></p>
+        <% } %>
+        <% if (product.cultural_story) { %>
+          <h3>Historia del taller</h3>
+          <p><%= product.cultural_story %></p>
+        <% } %>
+      </div>
+
+      <div class="tabs__panel" id="tab-details">
+        <table class="spec-table">
+          <tbody>
+            <tr><th>SKU</th><td><%= product.sku %></td></tr>
+            <tr><th>Taller</th><td><%= product.workshop_name %></td></tr>
+            <tr><th>Región</th><td><%= product.region_name %>, <%= product.state %></td></tr>
+            <tr><th>Técnica</th><td><%= product.technique_name || 'No especificada' %></td></tr>
+            <tr><th>Material principal</th><td><%= product.materials || product.main_material || 'Materiales locales' %></td></tr>
+            <tr><th>Medidas</th><td><%= product.dimensions_cm || 'Consulta con el taller' %></td></tr>
+            <tr><th>Peso</th><td><%= product.weight_kg %> kg</td></tr>
+            <tr><th>Inventario</th><td><%= product.stock %> piezas</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tabs__panel" id="tab-authenticity">
+        <% if (product.qr_code) { %>
+          <p>Esta pieza cuenta con un certificado digital emitido por Serranía. Al escanear el código QR podrás confirmar la técnica, el taller y la comunidad de origen.</p>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>Código de verificación</th><td><code><%= product.qr_code %></code></td></tr>
+              <tr><th>Fecha de emisión</th><td><%= format.date(product.issue_date) %></td></tr>
+              <tr><th>Aviso de propiedad colectiva</th><td><%= product.collective_property_notice || 'Técnica y diseños pertenecientes a la comunidad de origen.' %></td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:1rem"><a class="btn btn--soft" href="/autenticidad/<%= encodeURIComponent(product.qr_code) %>">Abrir certificado verificado</a></p>
+        <% } else { %>
+          <p class="muted">Esta pieza aún no tiene certificado digital. El taller puede emitirlo al publicarla.</p>
+        <% } %>
+      </div>
+
+      <div class="tabs__panel" id="tab-shipping">
+        <p>Preparamos tu pedido en un máximo de 3 días hábiles. Las guías se generan por taller y se consolidan por ruta para reducir el costo del envío.</p>
+        <ul>
+          <li>Envío gratis en compras desde $1,500 MXN.</li>
+          <li>Tarifa base desde $45 MXN según peso y destino.</li>
+          <li>Recibirás un número de guía para dar seguimiento en <a href="/seguimiento">/seguimiento</a>.</li>
+          <li>Puedes cancelar el pedido mientras no haya sido enviado.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (product.related && product.related.length) { %>
+  <section class="section section--alt">
+    <div class="shell">
+      <div class="section-title">
+        <div><span class="eyebrow">También te puede gustar</span><h2>Piezas relacionadas</h2></div>
+        <a class="link-arrow" href="/catalogo">Ver catálogo</a>
+      </div>
+      <div class="product-grid">
+        <% product.related.forEach(function (item) { %>
+          <article class="product-card">
+            <a class="product-card__media" href="/producto/<%= item.ID %>">
+              <img src="<%= item.image_url || '/img/products/placeholder.svg' %>" alt="<%= item.name %>" loading="lazy">
+            </a>
+            <div class="product-card__body">
+              <p class="product-card__meta"><%= item.workshop_name %></p>
+              <h3><a href="/producto/<%= item.ID %>"><%= item.name %></a></h3>
+              <div class="product-card__foot">
+                <strong class="price"><%= format.money(item.price) %></strong>
+                <a class="btn btn--icon" href="/producto/<%= item.ID %>" aria-label="Ver <%= item.name %>">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5b3e"/><stop offset="1" stop-color="#d4bd8a"/></linearGradient>
+  <radialGradient id="glow" cx="0.72" cy="0.18" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" opacity="0.13"/></pattern>
+  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/><g transform="translate(-120 -60) scale(1.45)">
+<rect width="800" height="600" fill="url(#dots)"/>
+<rect width="800" height="600" fill="url(#glow)"/>
+
+    <g>
+      <ellipse cx="400" cy="505" rx="170" ry="22" fill="#000" opacity="0.16"/>
+      <path d="M250 200 q150 -40 300 0 l-30 250 q-120 40 -240 0 z" fill="#a08a5c"/>
+      <path d="M250 200 q150 -40 300 0" fill="none" stroke="#f7f0df" stroke-width="6" opacity="0.7"/>
+      <g stroke="#f7f0df" stroke-width="3" opacity="0.5">
+        <path d="M265 250 q135 30 270 0"/><path d="M270 300 q130 30 260 0"/><path d="M275 350 q125 30 250 0"/><path d="M280 400 q120 30 240 0"/>
+        <path d="M310 210 l-12 245"/><path d="M370 205 l-8 255"/><path d="M430 205 l8 255"/><path d="M490 210 l12 245"/>
+      </g>
+      <path d="M330 205 q70 -110 140 0" fill="none" stroke="#f7f0df" stroke-width="7" opacity="0.55"/>
+      <circle cx="650" cy="180" r="52" fill="#f7f0df" opacity="0.12"/>
+      <path d="M150 460 q50 -120 0 -190" stroke="#f7f0df" stroke-width="4" fill="none" opacity="0.28"/>
+    </g>
+</g></svg>

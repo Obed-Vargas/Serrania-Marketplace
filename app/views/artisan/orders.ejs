@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/artisan-nav', { active: 'pedidos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Pedidos del taller</h1>
+        <p>Prepara, marca como enviado y consulta la guía de cada artículo.</p>
+      </div>
+    </div>
+
+    <% if (!items.length) { %>
+      <div class="empty-state">
+        <h2>Sin pedidos por ahora</h2>
+        <p>Cuando un cliente compre tus piezas, aparecerán aquí.</p>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Pedido</th><th>Pieza</th><th>Comprador</th><th>Cant.</th><th>Importe</th><th>Estado</th><th>Guía</th><th>Acción</th></tr></thead>
+            <tbody>
+              <% items.forEach(function (item) { %>
+                <tr>
+                  <td class="cell-main">#<%= item.order_ID %><span class="cell-sub"><%= format.date(item.order_date) %></span></td>
+                  <td><%= format.truncate(item.product_name, 30) %><span class="cell-sub"><%= item.sku %></span></td>
+                  <td class="tiny"><%= item.buyer_name || item.buyer_email %></td>
+                  <td><%= item.quantity %></td>
+                  <td><%= format.money(item.unit_price * item.quantity) %></td>
+                  <td><span class="status <%= format.statusClass(item.item_status) %>"><%= item.item_status %></span></td>
+                  <td class="tiny">
+                    <% if (item.tracking_number) { %><a href="/seguimiento?guia=<%= encodeURIComponent(item.tracking_number) %>"><%= item.tracking_number %></a><% } else { %>—<% } %>
+                  </td>
+                  <td class="actions">
+                    <% if (['Aceptado', 'Pendiente', 'Preparando'].includes(item.item_status)) { %>
+                      <form action="/artesano/pedidos/item/<%= item.ID %>" method="post" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <select class="select" name="status" aria-label="Nuevo estado del artículo">
+                          <option value="Aceptado" <%= item.item_status === 'Aceptado' ? 'selected' : '' %>>Aceptado</option>
+                          <option value="Preparando" <%= item.item_status === 'Preparando' ? 'selected' : '' %>>Preparando</option>
+                          <option value="Enviado">Enviado</option>
+                        </select>
+                        <button class="btn btn--ghost" type="submit">Guardar</button>
+                      </form>
+                    <% } else { %>
+                      <span class="tiny muted">—</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

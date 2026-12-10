@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<section class="shell error-page">
+  <p class="error-page__code">500</p>
+  <h1>Algo salió mal</h1>
+  <p><%= typeof message !== 'undefined' && message ? message : 'Ocurrió un error inesperado. El equipo ya fue notificado en la bitácora del sistema.' %></p>
+  <div class="error-page__actions">
+    <a class="btn btn--primary" href="/">Volver al inicio</a>
+    <a class="btn btn--ghost" href="/catalogo">Explorar catálogo</a>
+  </div>
+</section>
+<%- include('../partials/footer') %>

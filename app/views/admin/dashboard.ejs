@@ -1,0 +1,160 @@
+<%- include('../partials/header') %>
+<% const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'dashboard' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Panel de administración</h1>
+        <p>Operación, ventas y salud de la plataforma al <%= format.date(new Date()) %>.</p>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <a class="btn btn--ghost btn--sm" href="/admin/reportes/ventas.csv">Exportar ventas</a>
+        <a class="btn btn--primary btn--sm" href="/admin/reportes">Ver reportes</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Ventas acumuladas</div>
+        <div class="kpi__value"><%= format.money(kpis.sales.revenue) %></div>
+        <div class="kpi__note"><%= format.number(kpis.sales.orders) %> pedidos · <%= format.number(kpis.sales.buyers) %> compradores</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Comisión generada</div>
+        <div class="kpi__value"><%= format.money(kpis.sales.commission) %></div>
+        <div class="kpi__note">Ingreso de la plataforma</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Usuarios</div>
+        <div class="kpi__value"><%= format.number(kpis.users.total) %></div>
+        <div class="kpi__note"><%= kpis.users.artisans || 0 %> artesanos · <%= kpis.users.clients || 0 %> clientes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Productos publicados</div>
+        <div class="kpi__value"><%= kpis.products.published || 0 %></div>
+        <div class="kpi__note"><%= kpis.products.low_stock || 0 %> con stock bajo · <%= kpis.categories.total %> categorías</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.35fr .9fr;gap:1.2rem;align-items:start;margin-bottom:1.2rem" class="profile-grid">
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem">
+          <h2 style="margin:0">Ventas de los últimos 6 meses</h2>
+          <span class="tiny muted">MXN</span>
+        </div>
+        <% if (!monthly.length) { %>
+          <p class="muted tiny">Aún no hay ventas registradas en el periodo.</p>
+        <% } else { %>
+          <div class="bar-chart" role="img" aria-label="Gráfica de ventas mensuales">
+            <% monthly.forEach(function (month) { %>
+              <% const parts = String(month.period).split('-'); const label = monthNames[(Number(parts[1]) || 1) - 1] + ' ' + String(parts[0]).slice(2); %>
+              <% const height = Math.max(4, Math.round((Number(month.revenue) / maxRevenue) * 100)); %>
+              <div class="bar-chart__col" title="<%= label %>: <%= format.money(month.revenue) %>">
+                <strong><%= format.money(month.revenue) %></strong>
+                <div class="bar-chart__bar" style="height:<%= height %>%"></div>
+                <span><%= label %></span>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="chart-card">
+        <h2>Top categorías</h2>
+        <% const maxCat = Math.max(1, ...categories.map(function (c) { return Number(c.revenue); })); %>
+        <% if (!categories.length) { %><p class="muted tiny">Sin datos de venta por categoría.</p><% } %>
+        <div class="hbar">
+          <% categories.forEach(function (category) { %>
+            <div class="hbar__row">
+              <span class="tiny" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= category.name %></span>
+              <div class="hbar__track"><div class="hbar__fill" style="width:<%= Math.round(Number(category.revenue) / maxCat * 100) %>%"></div></div>
+              <span class="hbar__value tiny"><%= format.money(category.revenue) %></span>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.35fr .9fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <div class="table-wrap">
+        <div class="table-toolbar" style="justify-content:space-between">
+          <h2 style="font-size:1rem;margin:0">Pedidos recientes</h2>
+          <a class="tiny" href="/admin/pedidos">Ver todos</a>
+        </div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Pedido</th><th>Comprador</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead>
+            <tbody>
+              <% if (!orders.length) { %><tr><td colspan="5" class="muted">Sin pedidos aún.</td></tr><% } %>
+              <% orders.forEach(function (order) { %>
+                <tr>
+                  <td class="cell-main"><a href="/pedido/<%= order.ID %>">#<%= order.ID %></a><span class="cell-sub"><%= order.items %> artículos</span></td>
+                  <td class="tiny"><%= order.buyer_name || '—' %></td>
+                  <td class="tiny"><%= format.date(order.creation_date) %></td>
+                  <td><%= format.money(order.total) %></td>
+                  <td><span class="status <%= format.statusClass(order.order_status) %>"><%= order.order_status %></span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:1rem">
+          <div class="panel__head"><h2>Stock bajo</h2><a class="tiny" href="/admin/productos?estado=Publicado">Moderar</a></div>
+          <div class="panel__body" style="display:grid;gap:.6rem">
+            <% if (!stock.length) { %><p class="tiny muted" style="margin:0">Todo el inventario está saludable.</p><% } %>
+            <% stock.forEach(function (product) { %>
+              <div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;font-size:.82rem">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= product.name %><span class="tiny muted" style="display:block"><%= product.workshop_name %></span></span>
+                <span class="badge <%= product.stock === 0 ? 'badge--bad' : 'badge--warn' %>"><%= product.stock %> pz</span>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head"><h2>Top talleres</h2></div>
+          <div class="panel__body" style="display:grid;gap:.6rem">
+            <% if (!artisans.length) { %><p class="tiny muted" style="margin:0">Sin ventas por taller.</p><% } %>
+            <% artisans.slice(0, 5).forEach(function (artisan) { %>
+              <div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;font-size:.82rem">
+                <span style="min-width:0"><a href="/artesano/<%= artisan.ID %>" style="font-weight:700"><%= artisan.workshop_name %></a><span class="tiny muted" style="display:block"><%= artisan.region_name %></span></span>
+                <strong class="tiny"><%= format.money(artisan.gross) %></strong>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:1.2rem">
+      <div class="kpi">
+        <div class="kpi__label">Guías por atender</div>
+        <div class="kpi__value"><%= kpis.logistics.pending_shipments || 0 %></div>
+        <div class="kpi__note"><a href="/admin/logistica">Consolidar rutas →</a></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Cuentas deshabilitadas</div>
+        <div class="kpi__value"><%= kpis.users.disabled || 0 %></div>
+        <div class="kpi__note"><a href="/admin/seguridad">Revisar accesos →</a></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Categorías activas</div>
+        <div class="kpi__value"><%= kpis.categories.total || 0 %></div>
+        <div class="kpi__note">Catálogo de oficios</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Reportes</div>
+        <div class="kpi__value"><a href="/admin/reportes" style="font-size:1rem">Abrir →</a></div>
+        <div class="kpi__note">Ventas, comisiones y CSV</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

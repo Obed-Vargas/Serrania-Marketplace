@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'productos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div><h1>Moderación de productos</h1><p><%= format.number(total) %> piezas en la plataforma. Revisa y pausa publicaciones.</p></div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <form action="/admin/productos" method="get">
+          <input class="input" type="search" name="q" value="<%= filters.q %>" placeholder="Buscar por nombre, SKU o taller">
+          <select class="select" name="estado">
+            <option value="">Todos los estados</option>
+            <option value="Publicado" <%= filters.status === 'Publicado' ? 'selected' : '' %>>Publicado</option>
+            <option value="Pausado" <%= filters.status === 'Pausado' ? 'selected' : '' %>>Pausado</option>
+            <option value="Borrador" <%= filters.status === 'Borrador' ? 'selected' : '' %>>Borrador</option>
+            <option value="Agotado" <%= filters.status === 'Agotado' ? 'selected' : '' %>>Agotado</option>
+          </select>
+          <button class="btn btn--soft btn--sm" type="submit">Filtrar</button>
+          <a class="btn btn--ghost btn--sm" href="/admin/productos">Limpiar</a>
+        </form>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Pieza</th><th>Taller</th><th>Región</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <% if (!products.length) { %><tr><td colspan="7" class="muted">No hay productos con esos filtros.</td></tr><% } %>
+            <% products.forEach(function (product) { %>
+              <tr>
+                <td>
+                  <div style="display:flex;gap:.6rem;align-items:center">
+                    <img class="thumb" src="<%= product.image_url || '/img/products/placeholder.svg' %>" alt="">
+                    <div>
+                      <a class="cell-main" href="/producto/<%= product.ID %>"><%= product.name %></a>
+                      <span class="cell-sub"><%= product.sku %></span>
+                    </div>
+                  </div>
+                </td>
+                <td class="tiny"><%= product.workshop_name %></td>
+                <td class="tiny"><%= product.region_name %></td>
+                <td><%= format.money(product.price) %></td>
+                <td><span class="<%= product.stock <= 5 ? 'badge badge--warn' : '' %>"><%= product.stock %></span></td>
+                <td><span class="status <%= format.statusClass(product.publication_status) %>"><%= product.publication_status %></span></td>
+                <td class="actions">
+                  <% if (product.publication_status === 'Publicado') { %>
+                    <form action="/admin/productos/<%= product.ID %>/estado" method="post" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="status" value="Pausado">
+                      <button class="btn btn--ghost" type="submit">Pausar</button>
+                    </form>
+                  <% } else { %>
+                    <form action="/admin/productos/<%= product.ID %>/estado" method="post" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="status" value="Publicado">
+                      <button class="btn btn--soft" type="submit">Publicar</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span>Página <%= pagination.page %> de <%= pagination.pages %></span>
+        <div style="display:flex;gap:.5rem">
+          <% if (pagination.page > 1) { %><a class="btn btn--ghost btn--sm" href="/admin/productos?page=<%= pagination.page - 1 %>&q=<%= encodeURIComponent(filters.q) %>&estado=<%= filters.status %>">Anterior</a><% } %>
+          <% if (pagination.page < pagination.pages) { %><a class="btn btn--ghost btn--sm" href="/admin/productos?page=<%= pagination.page + 1 %>&q=<%= encodeURIComponent(filters.q) %>&estado=<%= filters.status %>">Siguiente</a><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/artisan-nav', { active: 'productos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Mis productos</h1>
+        <p>Publica, edita o pausa las piezas de tu taller.</p>
+      </div>
+      <a class="btn btn--primary btn--sm" href="/artesano/productos/nuevo">+ Nueva pieza</a>
+    </div>
+
+    <% if (!products.length) { %>
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7"/></svg>
+        <h2>Tu catálogo está vacío</h2>
+        <p>Publica tu primera pieza para aparecer en el marketplace.</p>
+        <a class="btn btn--primary" href="/artesano/productos/nuevo" style="margin-top:1rem">Crear mi primera pieza</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <span class="tiny muted"><%= products.length %> pieza<%= products.length === 1 ? '' : 's' %> en tu taller</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Pieza</th><th>Categorías</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+              <% products.forEach(function (product) { %>
+                <tr>
+                  <td>
+                    <div style="display:flex;gap:.6rem;align-items:center">
+                      <img class="thumb" src="<%= product.image_url || '/img/products/placeholder.svg' %>" alt="">
+                      <div>
+                        <span class="cell-main"><%= product.name %></span>
+                        <span class="cell-sub"><%= product.sku %></span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="tiny muted"><%= product.categories || 'Sin categoría' %></td>
+                  <td><%= format.money(product.price) %></td>
+                  <td>
+                    <span class="<%= product.stock <= 5 ? 'badge badge--warn' : '' %>"><%= product.stock %></span>
+                  </td>
+                  <td><span class="status <%= format.statusClass(product.publication_status) %>"><%= product.publication_status %></span></td>
+                  <td class="actions">
+                    <a class="btn btn--ghost" href="/artesano/productos/<%= product.ID %>/editar">Editar</a>
+                    <% if (product.publication_status === 'Publicado') { %>
+                      <form action="/artesano/productos/<%= product.ID %>/estado" method="post" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="status" value="Pausado">
+                        <button class="btn btn--ghost" type="submit">Pausar</button>
+                      </form>
+                    <% } else { %>
+                      <form action="/artesano/productos/<%= product.ID %>/estado" method="post" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="status" value="Publicado">
+                        <button class="btn btn--soft" type="submit">Publicar</button>
+                      </form>
+                    <% } %>
+                    <form action="/artesano/productos/<%= product.ID %>/eliminar" method="post" data-confirm="¿Dar de baja esta pieza? Se conservará en el historial de pedidos.">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn btn--ghost" type="submit" style="color:var(--danger)">Baja</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

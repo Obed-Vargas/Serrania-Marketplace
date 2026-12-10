@@ -1,0 +1,104 @@
+<%- include('../partials/header') %>
+
+<div class="shell page-head">
+  <nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><span aria-current="page">Carrito</span></nav>
+  <h1>Tu carrito</h1>
+  <p class="lede" style="margin:0"><%= count || 0 %> pieza<%= count === 1 ? '' : 's' %> seleccionada<%= count === 1 ? '' : 's' %> de talleres de la sierra.</p>
+</div>
+
+<div class="shell cart-layout">
+  <div class="panel">
+    <div class="panel__head">
+      <h2>Artículos</h2>
+      <a class="tiny" href="/catalogo">Seguir comprando</a>
+    </div>
+
+    <% if (!items || !items.length) { %>
+      <div class="panel__body">
+        <div class="empty-state" style="border:0;background:transparent">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+          <h2>Tu carrito está vacío</h2>
+          <p>Explora el catálogo y descubre piezas hechas a mano.</p>
+          <a class="btn btn--primary" href="/catalogo" style="margin-top:1rem">Ver catálogo</a>
+        </div>
+      </div>
+    <% } else { %>
+      <% items.forEach(function (item) { %>
+        <article class="cart-item">
+          <a class="cart-item__media" href="/producto/<%= item.product_ID %>">
+            <img src="<%= item.image_url || '/img/products/placeholder.svg' %>" alt="<%= item.name %>">
+          </a>
+          <div class="cart-item__body">
+            <h3><a href="/producto/<%= item.product_ID %>"><%= item.name %></a></h3>
+            <p class="cart-item__meta"><%= item.workshop_name %> · <%= item.region_name %></p>
+            <% if (!item.available) { %>
+              <p class="tiny" style="color:var(--danger);font-weight:600;margin-bottom:.4rem">No disponible: ya no se puede comprar esta pieza.</p>
+            <% } %>
+            <div class="cart-item__controls">
+              <form action="/carrito/actualizar" method="post" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="itemId" value="<%= item.ID %>">
+                <label class="tiny muted" for="qty-<%= item.ID %>">Cant.</label>
+                <input class="input" style="width:74px;padding:.35rem .5rem;font-size:.82rem" id="qty-<%= item.ID %>" type="number" name="quantity" min="1" max="<%= Math.min(item.stock, 50) %>" value="<%= item.quantity %>">
+                <button class="btn btn--ghost btn--sm" type="submit">Actualizar</button>
+              </form>
+              <form action="/carrito/eliminar" method="post" data-confirm="¿Quitar esta pieza del carrito?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="itemId" value="<%= item.ID %>">
+                <button class="link-danger" type="submit">Quitar</button>
+              </form>
+            </div>
+          </div>
+          <div class="cart-item__price">
+            <%= format.money(item.line_total) %>
+            <span class="tiny muted" style="display:block;font-weight:500"><%= format.money(item.unit_price) %> c/u</span>
+          </div>
+        </article>
+      <% }); %>
+    <% } %>
+  </div>
+
+  <aside class="summary">
+    <div class="panel">
+      <div class="panel__head"><h2>Resumen</h2></div>
+      <div class="panel__body">
+        <% const remaining = Math.max(0, 1500 - subtotal); %>
+        <div class="ship-progress">
+          <div class="ship-progress__bar"><span style="width:<%= subtotal >= 1500 ? 100 : Math.min(100, Math.round(subtotal / 15)) %>%"></span></div>
+          <p>
+            <% if (remaining > 0) { %>
+              Te faltan <strong><%= format.money(remaining) %></strong> para envío gratis.
+            <% } else { %>
+              ¡Felicidades! Tu envío es <strong>gratis</strong>.
+            <% } %>
+          </p>
+        </div>
+        <div class="summary__row"><span>Subtotal</span><span><%= format.money(subtotal) %></span></div>
+        <div class="summary__row"><span>Envío estimado</span><span><%= shipping === 0 ? 'Gratis' : format.money(shipping) %></span></div>
+        <div class="summary__row"><span>Comisión de plataforma</span><span>Incluida</span></div>
+        <div class="summary__total"><span>Total</span><strong><%= format.money(total) %></strong></div>
+        <% if (subtotal > 0) { %>
+          <a class="btn btn--primary btn--lg btn--block" href="/checkout" style="margin-top:1rem">Continuar al pago</a>
+        <% } else { %>
+          <a class="btn btn--ghost btn--block" href="/catalogo" style="margin-top:1rem">Agregar piezas</a>
+        <% } %>
+        <p class="tiny muted" style="margin:.8rem 0 0;text-align:center">Pago protegido · pasarela en modo sandbox</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:1rem">
+      <div class="panel__body" style="display:grid;gap:.6rem">
+        <div style="display:flex;gap:.6rem;align-items:flex-start">
+          <svg width="20" height="20" viewBox="0 0 24 24" style="stroke:var(--forest-600);fill:none;stroke-width:2;flex-shrink:0"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>
+          <p class="tiny muted" style="margin:0">Tu compra apoya directamente a talleres familiares de la Sierra Norte de Puebla.</p>
+        </div>
+        <div style="display:flex;gap:.6rem;align-items:flex-start">
+          <svg width="20" height="20" viewBox="0 0 24 24" style="stroke:var(--forest-600);fill:none;stroke-width:2;flex-shrink:0"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <p class="tiny muted" style="margin:0">Cada pieza incluye certificado de autenticidad verificable por QR.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<%- include('../partials/footer') %>

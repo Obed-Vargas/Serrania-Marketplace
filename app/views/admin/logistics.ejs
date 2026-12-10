@@ -1,0 +1,88 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'logistica' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Logística y consolidación</h1>
+        <p>Agrupa guías con el mismo origen y destino para reducir costo y emisiones.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:1.2rem">
+      <div class="panel__head">
+        <h2>Rutas pendientes de consolidar</h2>
+        <span class="badge badge--warn"><%= groups.length %> ruta<%= groups.length === 1 ? '' : 's' %></span>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Origen</th><th>Destino</th><th>Guías</th><th>Peso</th><th>Costo actual</th><th>Programar</th></tr></thead>
+          <tbody>
+            <% if (!groups.length) { %><tr><td colspan="6" class="muted">No hay guías pendientes de consolidación.</td></tr><% } %>
+            <% groups.forEach(function (group) { %>
+              <tr>
+                <td class="cell-main"><%= group.origin_name %></td>
+                <td><%= group.destination_name %></td>
+                <td><%= group.shipments %></td>
+                <td><%= group.total_weight %> kg</td>
+                <td><%= format.money(group.shipping_cost) %></td>
+                <td>
+                  <form action="/admin/logistica/consolidar" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="originId" value="<%= group.origin_id %>">
+                    <input type="hidden" name="destinationId" value="<%= group.destination_id %>">
+                    <input class="input" type="date" name="plannedDate" value="<%= new Date().toISOString().slice(0, 10) %>" style="width:auto;padding:.3rem .5rem;font-size:.76rem">
+                    <button class="btn btn--soft" type="submit">Consolidar</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar" style="justify-content:space-between">
+        <h2 style="font-size:1rem;margin:0">Consolidaciones</h2>
+        <span class="tiny muted">Cálculo de ahorro: costo individual vs. costo consolidado</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>#</th><th>Ruta</th><th>Fecha</th><th>Peso</th><th>Costo</th><th>Ahorro</th><th>Guías</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            <% if (!consolidations.length) { %><tr><td colspan="9" class="muted">Aún no se han creado consolidaciones.</td></tr><% } %>
+            <% consolidations.forEach(function (consolidation) { %>
+              <tr>
+                <td class="cell-main">#<%= consolidation.ID %></td>
+                <td class="tiny"><%= consolidation.route_summary %></td>
+                <td class="tiny"><%= format.date(consolidation.planned_date) %></td>
+                <td><%= consolidation.total_weight_kg %> kg</td>
+                <td><%= format.money(consolidation.estimated_cost) %></td>
+                <td class="tiny" style="color:var(--ok);font-weight:700"><%= format.money(consolidation.estimated_savings) %></td>
+                <td><%= consolidation.total_shipments %></td>
+                <td><span class="status <%= format.statusClass(consolidation.consolidation_status) %>"><%= consolidation.consolidation_status %></span></td>
+                <td class="actions">
+                  <a class="btn btn--ghost" href="/admin/logistica/<%= consolidation.ID %>">Abrir</a>
+                  <form action="/admin/logistica/<%= consolidation.ID %>/estado" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <select class="select" name="status" aria-label="Estado de la consolidación">
+                      <% ['Propuesta', 'Confirmada', 'En tránsito', 'Completada', 'Cancelada'].forEach(function (status) { %>
+                        <option value="<%= status %>" <%= consolidation.consolidation_status === status ? 'selected' : '' %>><%= status %></option>
+                      <% }); %>
+                    </select>
+                    <button class="btn btn--ghost" type="submit">OK</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

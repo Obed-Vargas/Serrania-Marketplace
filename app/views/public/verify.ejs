@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+
+<section class="section">
+  <div class="shell verify-box">
+    <div style="width:74px;height:74px;margin:0 auto 1.2rem;border-radius:22px;background:var(--forest-100);display:grid;place-items:center">
+      <svg width="38" height="38" viewBox="0 0 24 24" style="stroke:var(--forest-700);fill:none;stroke-width:1.6"><path d="M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9L3.5 8.2l5.9-.8z"/></svg>
+    </div>
+    <span class="eyebrow" style="justify-content:center">Certificado digital</span>
+    <h1>Verifica la autenticidad de tu pieza</h1>
+    <p class="lede" style="margin-inline:auto">Cada pieza publicada en Serranía tiene un código único. Escanea el QR del certificado o escribe el código para confirmar el taller, la técnica y la comunidad de origen.</p>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="notice notice--warn" style="margin-top:1.2rem;text-align:left">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <form action="/autenticidad" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input class="input" type="text" name="code" value="<%= typeof code !== 'undefined' ? code : '' %>" placeholder="SRN-QR-0001-A1B2C3D4" maxlength="64" aria-label="Código de certificado">
+      <button class="btn btn--primary" type="submit">Verificar</button>
+    </form>
+
+    <div style="margin-top:2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:left">
+      <div class="panel" style="padding:1rem">
+        <strong style="font-size:.84rem">Técnica verificada</strong>
+        <p class="tiny muted" style="margin:.25rem 0 0">La ficha indica el oficio y el material principal de la pieza.</p>
+      </div>
+      <div class="panel" style="padding:1rem">
+        <strong style="font-size:.84rem">Taller identificado</strong>
+        <p class="tiny muted" style="margin:.25rem 0 0">Conoce a la familia que elaboró tu artesanía.</p>
+      </div>
+      <div class="panel" style="padding:1rem">
+        <strong style="font-size:.84rem">Origen resguardado</strong>
+        <p class="tiny muted" style="margin:.25rem 0 0">Se reconoce la propiedad colectiva de los diseños.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

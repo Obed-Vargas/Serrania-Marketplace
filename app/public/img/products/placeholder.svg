@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Imagen no disponible">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1f7f2"/>
+      <stop offset="1" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15803d"/>
+      <stop offset="1" stop-color="#0f3d2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <g fill="none" stroke="#bcdec7" stroke-width="3">
+    <path d="M0 620 Q 120 560 240 610 T 480 600 T 800 640"/>
+    <path d="M0 660 Q 140 600 280 650 T 560 640 T 800 680"/>
+  </g>
+  <circle cx="400" cy="360" r="150" fill="#ffffff" opacity="0.7"/>
+  <g fill="none" stroke="url(#clay)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330 430 L400 250 L470 430 Z"/>
+    <path d="M355 380 H445"/>
+    <circle cx="400" cy="300" r="16"/>
+  </g>
+  <text x="400" y="560" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#0f3d2e">Serranía</text>
+  <text x="400" y="600" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#4b6355">Imagen en preparación</text>
+</svg>

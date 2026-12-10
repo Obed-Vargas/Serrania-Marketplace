@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/account-nav', { active: 'pedidos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Mis pedidos</h1>
+        <p>Historial de compras y estado de cada envío.</p>
+      </div>
+      <a class="btn btn--primary btn--sm" href="/catalogo">Seguir comprando</a>
+    </div>
+
+    <% if (!orders.length) { %>
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+        <h2>Aún no tienes pedidos</h2>
+        <p>Cuando compres una pieza, aquí verás su estado y su guía de rastreo.</p>
+        <a class="btn btn--primary" href="/catalogo" style="margin-top:1rem">Explorar catálogo</a>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data">
+            <thead>
+              <tr><th>Pedido</th><th>Fecha</th><th>Piezas</th><th>Total</th><th>Estado</th><th>Guía</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% orders.forEach(function (order) { %>
+                <tr>
+                  <td class="cell-main">#<%= order.ID %></td>
+                  <td><%= format.date(order.creation_date) %></td>
+                  <td><%= order.items %><span class="cell-sub"><%= format.truncate(order.product_names || '', 44) %></span></td>
+                  <td><%= format.money(order.total) %></td>
+                  <td><span class="status <%= format.statusClass(order.order_status) %>"><%= order.order_status %></span></td>
+                  <td>
+                    <% if (order.tracking_number) { %>
+                      <a class="tiny" href="/seguimiento?guia=<%= encodeURIComponent(order.tracking_number) %>">Rastrear</a>
+                    <% } else { %><span class="tiny muted">—</span><% } %>
+                  </td>
+                  <td class="actions"><a class="btn btn--ghost" href="/pedido/<%= order.ID %>">Ver detalle</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

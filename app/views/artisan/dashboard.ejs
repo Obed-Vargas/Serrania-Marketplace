@@ -1,0 +1,113 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/artisan-nav', { active: 'panel' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Hola, <%= user.firstName %></h1>
+        <p>Este es el pulso de <%= user.workshopName %>. Revisa inventario, pedidos y liquidaciones.</p>
+      </div>
+      <a class="btn btn--primary btn--sm" href="/artesano/productos/nuevo">+ Nueva pieza</a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Venta neta acumulada</div>
+        <div class="kpi__value"><%= format.money(kpis.sales.net) %></div>
+        <div class="kpi__note"><%= kpis.sales.orders %> pedido<%= kpis.sales.orders === 1 ? '' : 's' %> con tus piezas</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Venta bruta</div>
+        <div class="kpi__value"><%= format.money(kpis.sales.gross) %></div>
+        <div class="kpi__note">Comisión plataforma: <%= format.money(kpis.sales.commission) %></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Piezas publicadas</div>
+        <div class="kpi__value"><%= kpis.products.published || 0 %> / <%= kpis.products.total || 0 %></div>
+        <div class="kpi__note"><%= kpis.products.low_stock || 0 %> con stock bajo</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Pedidos por atender</div>
+        <div class="kpi__value"><%= kpis.pending.items || 0 %></div>
+        <div class="kpi__note">Artículos pendientes de preparar</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.35fr .85fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <div class="table-wrap">
+        <div class="table-toolbar" style="justify-content:space-between">
+          <h2 style="font-size:1rem;margin:0">Pedidos recientes</h2>
+          <a class="tiny" href="/artesano/pedidos">Ver todos</a>
+        </div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Pedido</th><th>Pieza</th><th>Cant.</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+              <% if (!items.length) { %>
+                <tr><td colspan="5" class="muted">Aún no tienes pedidos. Publica más piezas para aparecer en el catálogo.</td></tr>
+              <% } %>
+              <% items.forEach(function (item) { %>
+                <tr>
+                  <td class="cell-main">#<%= item.order_ID %><span class="cell-sub"><%= format.date(item.order_date) %></span></td>
+                  <td><%= format.truncate(item.product_name, 32) %><span class="cell-sub"><%= item.buyer_name %></span></td>
+                  <td><%= item.quantity %></td>
+                  <td><span class="status <%= format.statusClass(item.item_status) %>"><%= item.item_status %></span></td>
+                  <td class="actions">
+                    <% if (['Aceptado', 'Pendiente', 'Preparando'].includes(item.item_status)) { %>
+                      <form action="/artesano/pedidos/item/<%= item.ID %>" method="post" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <select class="select" name="status" aria-label="Nuevo estado">
+                          <option value="Aceptado" <%= item.item_status === 'Aceptado' ? 'selected' : '' %>>Aceptado</option>
+                          <option value="Preparando" <%= item.item_status === 'Preparando' ? 'selected' : '' %>>Preparando</option>
+                          <option value="Enviado">Enviado</option>
+                        </select>
+                        <button class="btn btn--ghost" type="submit">OK</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:1rem">
+          <div class="panel__head"><h2>Mis piezas</h2><a class="tiny" href="/artesano/productos">Gestionar</a></div>
+          <div class="panel__body" style="display:grid;gap:.75rem">
+            <% if (!products.length) { %><p class="tiny muted" style="margin:0">Aún no has publicado piezas.</p><% } %>
+            <% products.forEach(function (product) { %>
+              <div style="display:flex;gap:.7rem;align-items:center">
+                <img src="<%= product.image_url || '/img/products/placeholder.svg' %>" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover">
+                <div style="flex:1;min-width:0">
+                  <a style="display:block;font-size:.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" href="/artesano/productos/<%= product.ID %>/editar"><%= product.name %></a>
+                  <span class="tiny muted"><%= format.money(product.price) %> · stock <%= product.stock %></span>
+                </div>
+                <span class="status <%= format.statusClass(product.publication_status) %>"><%= product.publication_status %></span>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head"><h2>Liquidaciones</h2><a class="tiny" href="/artesano/liquidaciones">Ver todas</a></div>
+          <div class="panel__body" style="display:grid;gap:.6rem">
+            <% if (!payouts.length) { %><p class="tiny muted" style="margin:0">Sin liquidaciones registradas.</p><% } %>
+            <% payouts.forEach(function (payout) { %>
+              <div style="display:flex;justify-content:space-between;gap:.6rem;align-items:center;font-size:.82rem">
+                <span><%= format.date(payout.period_start) %> – <%= format.date(payout.period_end) %></span>
+                <span class="badge <%= format.statusClass(payout.payout_status) === 'ok' ? 'badge--ok' : 'badge--muted' %>"><%= payout.payout_status %></span>
+                <strong><%= format.money(payout.net_amount) %></strong>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

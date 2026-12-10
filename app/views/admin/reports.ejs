@@ -1,0 +1,121 @@
+<%- include('../partials/header') %>
+<% const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'reportes' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div><h1>Reportes y comisiones</h1><p>Indicadores de venta, categorías, talleres y productos con mejor desempeño.</p></div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <a class="btn btn--ghost btn--sm" href="/admin/reportes/ventas.csv">Ventas CSV</a>
+        <a class="btn btn--ghost btn--sm" href="/admin/reportes/comisiones.csv">Comisiones CSV</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Venta acumulada</div>
+        <div class="kpi__value"><%= format.money(kpis.sales.revenue) %></div>
+        <div class="kpi__note"><%= format.number(kpis.sales.orders) %> pedidos</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Comisión plataforma</div>
+        <div class="kpi__value"><%= format.money(kpis.sales.commission) %></div>
+        <div class="kpi__note">Promedio por pedido: <%= kpis.sales.orders ? format.money(kpis.sales.commission / kpis.sales.orders) : format.money(0) %></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Ticket promedio</div>
+        <div class="kpi__value"><%= kpis.sales.orders ? format.money(kpis.sales.revenue / kpis.sales.orders) : format.money(0) %></div>
+        <div class="kpi__note"><%= format.number(kpis.sales.buyers) %> compradores únicos</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Productos publicados</div>
+        <div class="kpi__value"><%= kpis.products.published || 0 %></div>
+        <div class="kpi__note"><%= kpis.products.total || 0 %> en total</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:1.2rem;align-items:start;margin-bottom:1.2rem" class="profile-grid">
+      <div class="chart-card">
+        <h2>Ventas por mes</h2>
+        <% const maxRevenue = Math.max(1, ...monthly.map(function (m) { return Number(m.revenue); })); %>
+        <% if (!monthly.length) { %><p class="muted tiny">Sin datos en el periodo.</p><% } %>
+        <div class="bar-chart" style="height:220px">
+          <% monthly.forEach(function (month) { %>
+            <% const parts = String(month.period).split('-'); const label = monthNames[(Number(parts[1]) || 1) - 1] + ' ' + String(parts[0]).slice(2); %>
+            <% const height = Math.max(4, Math.round((Number(month.revenue) / maxRevenue) * 100)); %>
+            <div class="bar-chart__col" title="<%= label %>: <%= format.money(month.revenue) %>">
+              <strong><%= format.money(month.revenue) %></strong>
+              <div class="bar-chart__bar" style="height:<%= height %>%"></div>
+              <span><%= label %></span>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Ventas por categoría</h2>
+        <% const maxCat = Math.max(1, ...categories.map(function (c) { return Number(c.revenue); })); %>
+        <div class="hbar">
+          <% categories.forEach(function (category) { %>
+            <div class="hbar__row">
+              <span class="tiny" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= category.name %></span>
+              <div class="hbar__track"><div class="hbar__fill" style="width:<%= Math.round(Number(category.revenue) / maxCat * 100) %>%"></div></div>
+              <span class="hbar__value tiny"><%= format.money(category.revenue) %></span>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <div class="table-wrap">
+        <div class="table-toolbar"><h2 style="font-size:1rem;margin:0">Productos más vendidos</h2></div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Producto</th><th>Unidades</th><th>Ingreso</th></tr></thead>
+            <tbody>
+              <% if (!topProducts.length) { %><tr><td colspan="3" class="muted">Sin ventas registradas.</td></tr><% } %>
+              <% topProducts.forEach(function (product) { %>
+                <tr>
+                  <td class="cell-main"><%= product.name %><span class="cell-sub"><%= product.sku %></span></td>
+                  <td><%= product.units %></td>
+                  <td><%= format.money(product.revenue) %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar"><h2 style="font-size:1rem;margin:0">Desempeño por taller</h2></div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Taller</th><th>Pedidos</th><th>Bruto</th><th>Comisión</th><th>Neto</th></tr></thead>
+            <tbody>
+              <% if (!artisans.length) { %><tr><td colspan="5" class="muted">Sin ventas registradas.</td></tr><% } %>
+              <% artisans.forEach(function (artisan) { %>
+                <tr>
+                  <td class="cell-main"><a href="/artesano/<%= artisan.ID %>"><%= artisan.workshop_name %></a><span class="cell-sub"><%= artisan.region_name %></span></td>
+                  <td><%= artisan.orders %></td>
+                  <td><%= format.money(artisan.gross) %></td>
+                  <td class="tiny"><%= format.money(artisan.commission) %></td>
+                  <td><strong><%= format.money(artisan.net) %></strong></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice" style="margin-top:1.2rem">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M12 16V7M16 16v-3"/></svg>
+      <span>Los reportes excluyen pedidos cancelados. La comisión se calcula por línea con el porcentaje del taller al momento de la compra, para conservar integridad histórica.</span>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

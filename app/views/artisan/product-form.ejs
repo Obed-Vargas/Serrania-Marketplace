@@ -1,0 +1,129 @@
+<%- include('../partials/header') %>
+<%
+  const v = {
+    name: product && product.name ? product.name : '',
+    description: product && product.description ? product.description : '',
+    price: product && product.price !== undefined && product.price !== null ? product.price : '',
+    stock: product && product.stock !== undefined && product.stock !== null ? product.stock : '',
+    weight: product && (product.weight || product.weight_kg) ? (product.weight || product.weight_kg) : '',
+    dimensions: product && (product.dimensions || product.dimensions_cm) ? (product.dimensions || product.dimensions_cm) : '',
+    materials: product && product.materials ? product.materials : '',
+    status: product && (product.publicationStatus || product.publication_status) ? (product.publicationStatus || product.publication_status) : 'Borrador',
+    techniqueId: product && product.techniqueId ? product.techniqueId : ''
+  };
+%>
+
+<div class="shell dash-layout">
+  <%- include('../partials/artisan-nav', { active: 'productos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1><%= mode === 'edit' ? 'Editar pieza' : 'Nueva pieza' %></h1>
+        <p><%= mode === 'edit' ? 'Actualiza los datos y guarda los cambios.' : 'Completa la ficha para publicar en el catálogo.' %></p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/artesano/productos">Volver</a>
+    </div>
+
+    <% if (errors && errors.length) { %>
+      <div class="flash flash--error" role="alert"><span class="flash__icon">!</span><p><%= errors.join(' ') %></p></div>
+    <% } %>
+
+    <form class="panel" action="<%= mode === 'edit' ? '/artesano/productos/' + product.ID + '/editar' : '/artesano/productos/nuevo' %>" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="panel__head"><h2>Ficha de la pieza</h2><span class="badge <%= v.status === 'Publicado' ? 'badge--ok' : 'badge--muted' %>"><%= v.status %></span></div>
+      <div class="panel__body">
+        <div class="form-row">
+          <div class="field">
+            <label for="name">Nombre de la pieza</label>
+            <input class="input" id="name" name="name" value="<%= v.name %>" maxlength="150" required>
+          </div>
+          <div class="field">
+            <label for="techniqueId">Técnica artesanal</label>
+            <select class="select" id="techniqueId" name="techniqueId" required>
+              <option value="">Selecciona una técnica</option>
+              <% techniques.forEach(function (technique) { %>
+                <option value="<%= technique.ID %>" <%= String(v.techniqueId) === String(technique.ID) ? 'selected' : '' %>><%= technique.name %> · <%= technique.main_material %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="description">Descripción</label>
+          <textarea class="textarea" id="description" name="description" maxlength="3000" rows="5" required><%= v.description %></textarea>
+          <span class="hint">Describe el proceso, los materiales y el uso de la pieza (mínimo 20 caracteres).</span>
+        </div>
+
+        <div class="form-row form-row--3">
+          <div class="field">
+            <label for="price">Precio (MXN)</label>
+            <input class="input" id="price" name="price" type="number" min="1" step="0.01" value="<%= v.price %>" required>
+          </div>
+          <div class="field">
+            <label for="stock">Inventario</label>
+            <input class="input" id="stock" name="stock" type="number" min="0" step="1" value="<%= v.stock %>" required>
+          </div>
+          <div class="field">
+            <label for="weight">Peso (kg)</label>
+            <input class="input" id="weight" name="weight" type="number" min="0.001" step="0.001" value="<%= v.weight %>" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="dimensions">Medidas</label>
+            <input class="input" id="dimensions" name="dimensions" value="<%= v.dimensions %>" maxlength="40" placeholder="Ej. 30 x 40 x 2 cm">
+          </div>
+          <div class="field">
+            <label for="materials">Materiales</label>
+            <input class="input" id="materials" name="materials" value="<%= v.materials %>" maxlength="255" placeholder="Ej. algodón teñido con tintes naturales">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Categorías (máximo 4)</label>
+          <div class="checks-grid">
+            <% categories.forEach(function (category) { %>
+              <label class="check">
+                <input type="checkbox" name="categoryIds" value="<%= category.ID %>" <%= selectedCategories.includes(category.ID) ? 'checked' : '' %>>
+                <%= category.sup_id_category ? '— ' : '' %><%= category.name %>
+              </label>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="image">Fotografía principal</label>
+            <input class="input" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+            <span class="hint">JPG, PNG o WebP · máximo 4 MB. Si no subes una, se conserva la actual.</span>
+          </div>
+          <div class="field">
+            <label for="publicationStatus">Estado de publicación</label>
+            <select class="select" id="publicationStatus" name="publicationStatus">
+              <option value="Borrador" <%= v.status === 'Borrador' ? 'selected' : '' %>>Borrador (no visible)</option>
+              <option value="Publicado" <%= v.status === 'Publicado' ? 'selected' : '' %>>Publicado (visible en catálogo)</option>
+              <option value="Pausado" <%= v.status === 'Pausado' ? 'selected' : '' %>>Pausado (oculto temporalmente)</option>
+            </select>
+          </div>
+        </div>
+
+        <% if (images && images.length) { %>
+          <div class="field">
+            <label>Imagen actual</label>
+            <img src="<%= images[0].image_url %>" alt="Imagen actual de la pieza" style="width:130px;height:130px;border-radius:12px;object-fit:cover;border:1px solid var(--line)">
+          </div>
+        <% } %>
+
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit"><%= mode === 'edit' ? 'Guardar cambios' : 'Publicar pieza' %></button>
+          <a class="btn btn--ghost" href="/artesano/productos">Cancelar</a>
+        </div>
+        <p class="tiny muted" style="margin:.9rem 0 0">Al publicar se genera un certificado de autenticidad con código QR para esta pieza.</p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

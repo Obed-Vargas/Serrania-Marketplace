@@ -1,0 +1,30 @@
+<article class="product-card" data-reveal>
+  <a class="product-card__media" href="/producto/<%= product.ID %>" aria-label="Ver <%= product.name %>">
+    <img src="<%= product.image_url || '/img/products/placeholder.svg' %>" alt="<%= product.name %>" loading="lazy">
+    <% if (product.verified) { %><span class="product-card__verified">Artesano verificado</span><% } %>
+    <% if (product.stock <= 3 && product.stock > 0) { %><span class="product-card__low">Últimas <%= product.stock %></span><% } %>
+    <% if (product.stock <= 0) { %><span class="product-card__low">Agotado</span><% } %>
+  </a>
+  <div class="product-card__body">
+    <p class="product-card__meta"><%= product.region_name %><% if (product.category_names) { %> · <%= String(product.category_names).split('|')[0] %><% } %></p>
+    <h3><a href="/producto/<%= product.ID %>"><%= product.name %></a></h3>
+    <p class="product-card__artisan">por <%= product.workshop_name %></p>
+    <div class="product-card__foot">
+      <strong class="price"><%= format.money(product.price) %></strong>
+      <% if (user && user.role === 'Cliente' && product.stock > 0) { %>
+        <form action="/carrito/agregar" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="productId" value="<%= product.ID %>">
+          <input type="hidden" name="quantity" value="1">
+          <button class="btn btn--icon" type="submit" title="Agregar al carrito" aria-label="Agregar <%= product.name %> al carrito">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </form>
+      <% } else { %>
+        <a class="btn btn--icon" href="/producto/<%= product.ID %>" title="Ver pieza" aria-label="Ver <%= product.name %>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</article>

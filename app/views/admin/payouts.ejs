@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'liquidaciones' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div><h1>Liquidaciones a artesanos</h1><p>Control de pagos quincenales. La regla del esquema es neto = bruto − comisión.</p></div>
+      <a class="btn btn--ghost btn--sm" href="/admin/reportes/comisiones.csv">Exportar CSV</a>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Taller</th><th>Región</th><th>Periodo</th><th>Bruto</th><th>Comisión</th><th>Neto</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            <% if (!payouts.length) { %><tr><td colspan="8" class="muted">Aún no hay liquidaciones registradas.</td></tr><% } %>
+            <% payouts.forEach(function (payout) { %>
+              <tr>
+                <td class="cell-main"><a href="/artesano/<%= payout.artisan_ID %>"><%= payout.workshop_name %></a></td>
+                <td class="tiny"><%= payout.region_name %></td>
+                <td class="tiny"><%= format.date(payout.period_start) %> – <%= format.date(payout.period_end) %></td>
+                <td><%= format.money(payout.gross_amount) %></td>
+                <td class="tiny"><%= format.money(payout.commission_amount) %> <span class="cell-sub"><%= payout.gross_amount > 0 ? Math.round(Number(payout.commission_amount) / Number(payout.gross_amount) * 1000) / 10 : 0 %>%</span></td>
+                <td><strong><%= format.money(payout.net_amount) %></strong></td>
+                <td><span class="status <%= format.statusClass(payout.payout_status) %>"><%= payout.payout_status %></span></td>
+                <td>
+                  <form action="/admin/liquidaciones/<%= payout.ID %>/estado" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <select class="select" name="status" aria-label="Estado de liquidación">
+                      <% ['Pendiente', 'Procesado', 'Pagado', 'Rechazado'].forEach(function (status) { %>
+                        <option value="<%= status %>" <%= payout.payout_status === status ? 'selected' : '' %>><%= status %></option>
+                      <% }); %>
+                    </select>
+                    <button class="btn btn--ghost" type="submit">OK</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

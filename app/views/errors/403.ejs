@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<section class="shell error-page">
+  <p class="error-page__code">403</p>
+  <h1><%= typeof messageHeading !== 'undefined' ? messageHeading : 'Acceso restringido' %></h1>
+  <p><%= typeof message !== 'undefined' && message ? message : 'Tu cuenta no tiene permisos para ver esta sección.' %></p>
+  <div class="error-page__actions">
+    <a class="btn btn--primary" href="/">Volver al inicio</a>
+    <a class="btn btn--ghost" href="/catalogo">Explorar catálogo</a>
+  </div>
+</section>
+<%- include('../partials/footer') %>

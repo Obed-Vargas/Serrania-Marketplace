@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'usuarios' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Usuarios</h1>
+        <p><%= format.number(total) %> cuentas registradas. Gestiona accesos y verificaciones de talleres.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <form action="/admin/usuarios" method="get">
+          <input class="input" type="search" name="q" value="<%= filters.q %>" placeholder="Buscar por correo, apodo o nombre">
+          <select class="select" name="rol">
+            <option value="">Todos los roles</option>
+            <option value="1" <%= filters.role === '1' ? 'selected' : '' %>>Administrador</option>
+            <option value="2" <%= filters.role === '2' ? 'selected' : '' %>>Artesano</option>
+            <option value="3" <%= filters.role === '3' ? 'selected' : '' %>>Cliente</option>
+          </select>
+          <select class="select" name="estado">
+            <option value="">Todos los estados</option>
+            <option value="1" <%= filters.status === '1' ? 'selected' : '' %>>Activos</option>
+            <option value="0" <%= filters.status === '0' ? 'selected' : '' %>>Deshabilitados</option>
+          </select>
+          <button class="btn btn--soft btn--sm" type="submit">Filtrar</button>
+          <a class="btn btn--ghost btn--sm" href="/admin/usuarios">Limpiar</a>
+        </form>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Usuario</th><th>Rol</th><th>Taller</th><th>Alta</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <% if (!users.length) { %><tr><td colspan="7" class="muted">No hay usuarios con esos filtros.</td></tr><% } %>
+            <% users.forEach(function (item) { %>
+              <tr>
+                <td>
+                  <span class="cell-main"><%= item.first_name || item.nick %> <%= item.last_name || '' %></span>
+                  <span class="cell-sub"><%= item.email %></span>
+                </td>
+                <td><span class="badge <%= item.role === 'Administrador' ? 'badge--forest' : (item.role === 'Artesano' ? 'badge--gold' : 'badge--muted') %>"><%= item.role %></span></td>
+                <td class="tiny">
+                  <% if (item.artisan_ID) { %>
+                    <a href="/artesano/<%= item.artisan_ID %>"><%= item.workshop_name %></a>
+                    <% if (item.verified) { %><span class="badge badge--ok" style="margin-left:.3rem">Verificado</span><% } %>
+                  <% } else { %>—<% } %>
+                </td>
+                <td class="tiny"><%= format.date(item.creation_date) %></td>
+                <td class="tiny"><%= item.last_login ? format.datetime(item.last_login) : 'Nunca' %></td>
+                <td><span class="status <%= item.active ? 'ok' : 'bad' %>"><%= item.active ? 'Activo' : 'Deshabilitado' %></span></td>
+                <td class="actions">
+                  <% if (item.artisan_ID) { %>
+                    <form action="/admin/artesanos/<%= item.artisan_ID %>/verificar" method="post" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn btn--ghost" type="submit"><%= item.verified ? 'Quitar verificación' : 'Verificar taller' %></button>
+                    </form>
+                  <% } %>
+                  <form action="/admin/usuarios/<%= item.ID %>/estado" method="post" class="inline-form" data-confirm="¿Cambiar el estado de esta cuenta?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn--ghost" type="submit" style="color:<%= item.active ? 'var(--danger)' : 'var(--forest-700)' %>"><%= item.active ? 'Deshabilitar' : 'Habilitar' %></button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <span>Página <%= pagination.page %> de <%= pagination.pages %></span>
+        <div style="display:flex;gap:.5rem">
+          <% if (pagination.page > 1) { %><a class="btn btn--ghost btn--sm" href="/admin/usuarios?page=<%= pagination.page - 1 %>&q=<%= encodeURIComponent(filters.q) %>&rol=<%= filters.role %>&estado=<%= filters.status %>">Anterior</a><% } %>
+          <% if (pagination.page < pagination.pages) { %><a class="btn btn--ghost btn--sm" href="/admin/usuarios?page=<%= pagination.page + 1 %>&q=<%= encodeURIComponent(filters.q) %>&rol=<%= filters.role %>&estado=<%= filters.status %>">Siguiente</a><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

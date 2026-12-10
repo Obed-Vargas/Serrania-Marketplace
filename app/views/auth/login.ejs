@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+
+<div class="auth-shell">
+  <aside class="auth-side">
+    <span class="eyebrow eyebrow--light">Bienvenido de vuelta</span>
+    <h2>Tu taller y tus compras, en un solo lugar.</h2>
+    <p>Accede para dar seguimiento a tus pedidos, administrar tu catálogo o revisar la operación de la plataforma.</p>
+    <ul class="auth-side__list">
+      <li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg> Contraseñas con PBKDF2 y sal única</li>
+      <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Bloqueo temporal tras 5 intentos fallidos</li>
+      <li><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg> Bitácora de accesos con IP y fecha</li>
+    </ul>
+  </aside>
+
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1>Iniciar sesión</h1>
+      <p>Ingresa con tu correo y contraseña.</p>
+
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+        <div class="flash flash--error" role="alert">
+          <span class="flash__icon">!</span>
+          <p><%= errors.join(' ') %></p>
+        </div>
+      <% } %>
+
+      <form class="form-card" action="/login" method="post" autocomplete="on">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div class="field">
+          <label for="email">Correo electrónico</label>
+          <input class="input" id="email" type="email" name="email" value="<%= email %>" autocomplete="username" maxlength="100" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input class="input" id="password" type="password" name="password" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <button class="btn btn--primary btn--block btn--lg" type="submit">Entrar</button>
+      </form>
+
+      <p class="auth-switch">¿Aún no tienes cuenta? <a href="/registro">Crear una cuenta</a></p>
+
+      <div class="demo-accounts">
+        <h3>Cuentas de demostración</h3>
+        <ul>
+          <li>Administrador · <code>admin.serrania@example.com</code></li>
+          <li>Artesano · <code>maria.hernandez@example.com</code></li>
+          <li>Cliente · <code>ana.lopez@example.com</code></li>
+        </ul>
+        <p class="tiny muted" style="margin:.5rem 0 0">Contraseña para todas: <code>Demo#2026</code></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
