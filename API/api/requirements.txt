@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+cryptography
+pymongo
+python-dotenv
+PyJWT
+Faker>=24.0.0
