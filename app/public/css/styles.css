@@ -202,6 +202,14 @@ small { font-size: .82em; }
 .form-actions { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-top: 1.4rem; }
 .field-error { color: var(--danger); font-size: .78rem; margin-top: .3rem; font-weight: 600; }
 .input.has-error { border-color: var(--danger); }
+.password-control { position: relative; }
+.password-control .input { padding-right: 5.2rem; }
+.password-toggle {
+  position: absolute; top: 50%; right: .7rem; transform: translateY(-50%);
+  border: 0; background: transparent; color: var(--forest-700); padding: .35rem;
+  font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+}
+.password-toggle:hover { color: var(--forest-900); }
 
 /* --------------------------------------------------------------------------
    Avisos / badges / pills

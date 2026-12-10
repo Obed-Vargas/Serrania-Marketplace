@@ -7,6 +7,7 @@ const pool = mysql.createPool({
   user: env.db.user,
   password: env.db.password,
   database: env.db.database,
+  allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval && ['localhost', '127.0.0.1', '::1'].includes(env.db.host),
   waitForConnections: true,
   connectionLimit: env.db.connectionLimit,
   queueLimit: 0,

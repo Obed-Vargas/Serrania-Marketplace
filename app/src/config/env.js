@@ -32,6 +32,7 @@ const env = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'db_serrania_marketplace',
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === '1',
     connectionLimit: Number(process.env.DB_POOL || 10)
   },
   sessionSecret: required('SESSION_SECRET', crypto.randomBytes(48).toString('hex')),

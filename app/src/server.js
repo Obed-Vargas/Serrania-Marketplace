@@ -13,7 +13,7 @@ async function start() {
   }
 
   app.listen(env.port, () => {
-    console.log(`\n  Serranía Marketplace`);
+    console.log(`\n  serrania_marketplace_db`);
     console.log(`  http://localhost:${env.port}\n`);
   });
 }

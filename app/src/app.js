@@ -38,6 +38,7 @@ const sessionStore = new MySQLStore({
   user: env.db.user,
   password: env.db.password,
   database: env.db.database,
+  allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval && ['localhost', '127.0.0.1', '::1'].includes(env.db.host),
   createDatabaseTable: false,
   schema: { tableName: 'sessions', columnNames: { session_id: 'session_id', expires: 'expires', data: 'data' } },
   clearExpired: true,

@@ -31,6 +31,28 @@
       });
     });
 
+    document.querySelectorAll('[data-password-toggle]').forEach(function (input) {
+      var field = input.closest('.field');
+      if (!field) return;
+      var control = document.createElement('div');
+      control.className = 'password-control';
+      input.parentNode.insertBefore(control, input);
+      control.appendChild(input);
+      var button = document.createElement('button');
+      button.className = 'password-toggle';
+      button.type = 'button';
+      button.textContent = 'Mostrar';
+      button.setAttribute('aria-controls', input.id);
+      button.setAttribute('aria-label', 'Mostrar contraseña');
+      button.addEventListener('click', function () {
+        var visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.textContent = visible ? 'Ocultar' : 'Mostrar';
+        button.setAttribute('aria-label', (visible ? 'Ocultar' : 'Mostrar') + ' contraseña');
+      });
+      control.appendChild(button);
+    });
+
     document.querySelectorAll('[data-stepper]').forEach(function (stepper) {
       var input = stepper.querySelector('input');
       if (!input) return;
