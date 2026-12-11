@@ -1,8 +1,8 @@
 -- =====================================================================
 --  SERRANÍA MARKETPLACE · Datos demo ampliados para la aplicación web
 --  Ejecutar DESPUÉS de serrania_marketplace_db.sql
---  Contraseña de todos los usuarios demo: Demo#2026
---  (el hash SHA-256 heredado se migra a PBKDF2-SHA256 al primer login)
+--  Contraseña de todos los usuarios demo: Serrania#2026
+--  (hash PBKDF2-SHA256 con sal aleatoria por usuario)
 -- =====================================================================
 
 USE `db_serrania_marketplace`;
@@ -12,10 +12,10 @@ SET NAMES utf8mb4;
 -- Artesanos adicionales
 -- ---------------------------------------------------------------------
 INSERT INTO `tb_users` (`ID`, `email`, `nick`, `password`, `role_ID`) VALUES
-  (9,  'elena.santiago@example.com', 'elena_santiago', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (10, 'miguel.tellez@example.com',  'miguel_tellez',  '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (11, 'sofia.reyes@example.com',    'sofia_reyes',    '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (12, 'tomas.jimenez@example.com',  'tomas_jimenez',  '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2);
+  (9,  'elena.santiago@example.com', 'elena_santiago', 'pbkdf2$210000$fbb7a3e9ff48614f8c39a456e1d324a6$15f4f5ec9b66bdd8c366bb89c858f43fd1d09d37b596b41789caa8694b8c2884', 2),
+  (10, 'miguel.tellez@example.com',  'miguel_tellez',  'pbkdf2$210000$414c8dd4653724024931e9ff2699c798$e168adc693b41698cebcc85b461c024632ea69ac1d2db58e2289842e73328f6e', 2),
+  (11, 'sofia.reyes@example.com',    'sofia_reyes',    'pbkdf2$210000$676b3c8635bba3c5d3d6f213df40e523$c77c038bd0fa9160490f551dc2302eb4318e91aaead0159f12345a7350765e92', 2),
+  (12, 'tomas.jimenez@example.com',  'tomas_jimenez',  'pbkdf2$210000$134c764fdd42245acc94d032dfe85779$af92fbf8a5f283de3b3c27aa70c8968219d421910e1abefa1bf96a327b58886e', 2);
 
 INSERT INTO `tb_people` (`ID`, `user_ID`, `first_name`, `last_name`, `second_last_name`, `phone`, `birth_date`, `native_language`, `prefers_large_text`) VALUES
   (9,  9,  'Elena',   'Santiago', 'Hernández', '7615550009', '1982-02-11', 'Náhuatl',   1),
@@ -30,9 +30,9 @@ INSERT INTO `tb_user_addresses` (`ID`, `user_ID`, `region_ID`, `address_type`, `
   (11, 12, 5, 'Taller/Recolección', 'Camino a San Pablito', 'S/N', NULL, 'San Pablito', '73100', 'Junto a la escuela primaria', 1);
 
 INSERT INTO `tb_artisan_profiles` (`ID`, `user_ID`, `region_ID`, `workshop_name`, `biography`, `cultural_story`, `profile_photo_url`, `commission_percent`, `payout_method`, `payout_account`, `verified`, `verification_date`) VALUES
-  (5, 9, 4, 'Telar de la Sierra', 'Elena teje en telar de cintura desde los doce años. Su taller da trabajo a seis mujeres de Cuetzalan.', 'Aprendió el arte de su abuela y hoy enseña a las niñas del barrio los diseños de agua y montaña.', '/img/artisans/a5.svg', 8.0, 'Transferencia SPEI', '000000000000000005', 1, '2026-10-08 10:00:00'),
-  (6, 10, 2, 'Barro y Fuego', 'Miguel modela barro rojo y vidriado tradicional en Huauchinango.', 'Su familia lleva cuatro generaciones cociendo barro en horno de leña.', '/img/artisans/a6.svg', 8.0, 'Transferencia SPEI', '000000000000000006', 1, '2026-10-09 11:00:00'),
-  (7, 11, 3, 'Joyería Zacatlán', 'Sofía combina plata con ámbar y piedras de la región en piezas únicas.', 'Cada joya lleva el nombre de la comunidad donde fue recolectada la piedra.', '/img/artisans/a7.svg', 9.0, 'Transferencia SPEI', '000000000000000007', 1, '2026-10-10 09:30:00'),
+  (5, 9, 4, 'Telar de la Sierra', 'Elena teje en telar de cintura desde los doce años. Su taller da trabajo a seis mujeres de Cuetzalan.', 'Aprendió el arte de su abuela y hoy enseña a las niñas del barrio los diseños de agua y montaña.', '/img/artisans/a5.svg', 8.0, 'Transferencia SPEI', NULL, 1, '2026-10-08 10:00:00'),
+  (6, 10, 2, 'Barro y Fuego', 'Miguel modela barro rojo y vidriado tradicional en Huauchinango.', 'Su familia lleva cuatro generaciones cociendo barro en horno de leña.', '/img/artisans/a6.svg', 8.0, 'Transferencia SPEI', NULL, 1, '2026-10-09 11:00:00'),
+  (7, 11, 3, 'Joyería Zacatlán', 'Sofía combina plata con ámbar y piedras de la región en piezas únicas.', 'Cada joya lleva el nombre de la comunidad donde fue recolectada la piedra.', '/img/artisans/a7.svg', 9.0, 'Transferencia SPEI', NULL, 1, '2026-10-10 09:30:00'),
   (8, 12, 5, 'Fibras de San Pablito', 'Tomás teje canastas y cestos con carrizo y otate de Pahuatlán.', 'La cestería era el oficio de su padre; hoy la comparte con jóvenes de la comunidad.', '/img/artisans/a8.svg', 7.5, 'OXXO', NULL, 1, '2026-10-11 16:00:00');
 
 -- ---------------------------------------------------------------------

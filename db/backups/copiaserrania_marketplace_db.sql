@@ -1007,19 +1007,7 @@ BEGIN
         (`table_name`, `table_operation`, `db_users`, `operation_date`, `table_description`, `operation_status`)
     VALUES
         ('tb_people', 'Create', USER(), NOW(),
-         CONCAT(
-            'Persona creada. ID=', NEW.ID,
-            ', user_ID=', NEW.user_ID,
-            ', first_name=', NEW.first_name,
-            ', last_name=', NEW.last_name,
-            ', second_last_name=', COALESCE(NEW.second_last_name, 'NULL'),
-            ', phone=', COALESCE(NEW.phone, 'NULL'),
-            ', birth_date=', COALESCE(CAST(NEW.birth_date AS CHAR), 'NULL'),
-            ', native_language=', COALESCE(NEW.native_language, 'NULL'),
-            ', prefers_large_text=', CAST(NEW.prefers_large_text AS UNSIGNED),
-            ', status=', CAST(NEW.status AS UNSIGNED),
-            ', creation_date=', NEW.creation_date
-        ),
+         CONCAT('Persona creada. ID=', NEW.ID, ', datos personales=[OMITIDOS]'),
          b'1');
 END$$
 
@@ -1031,27 +1019,7 @@ BEGIN
         (`table_name`, `table_operation`, `db_users`, `operation_date`, `table_description`, `operation_status`)
     VALUES
         ('tb_people', 'Update', USER(), NOW(),
-         CONCAT(
-            'Persona modificada. ID=', NEW.ID,
-            ' | user_ID: ', OLD.user_ID,
-            ' -> ', NEW.user_ID,
-            ' | first_name: ', OLD.first_name,
-            ' -> ', NEW.first_name,
-            ' | last_name: ', OLD.last_name,
-            ' -> ', NEW.last_name,
-            ' | second_last_name: ', COALESCE(OLD.second_last_name, 'NULL'),
-            ' -> ', COALESCE(NEW.second_last_name, 'NULL'),
-            ' | phone: ', COALESCE(OLD.phone, 'NULL'),
-            ' -> ', COALESCE(NEW.phone, 'NULL'),
-            ' | birth_date: ', COALESCE(CAST(OLD.birth_date AS CHAR), 'NULL'),
-            ' -> ', COALESCE(CAST(NEW.birth_date AS CHAR), 'NULL'),
-            ' | native_language: ', COALESCE(OLD.native_language, 'NULL'),
-            ' -> ', COALESCE(NEW.native_language, 'NULL'),
-            ' | prefers_large_text: ', CAST(OLD.prefers_large_text AS UNSIGNED),
-            ' -> ', CAST(NEW.prefers_large_text AS UNSIGNED),
-            ' | status: ', CAST(OLD.status AS UNSIGNED),
-            ' -> ', CAST(NEW.status AS UNSIGNED)
-        ),
+         CONCAT('Persona modificada. ID=', NEW.ID, ', datos personales=[OMITIDOS]'),
          b'1');
 END$$
 
@@ -1063,19 +1031,7 @@ BEGIN
         (`table_name`, `table_operation`, `db_users`, `operation_date`, `table_description`, `operation_status`)
     VALUES
         ('tb_people', 'Delete', USER(), NOW(),
-         CONCAT(
-            'Persona eliminada. ID=', OLD.ID,
-            ', user_ID=', OLD.user_ID,
-            ', first_name=', OLD.first_name,
-            ', last_name=', OLD.last_name,
-            ', second_last_name=', COALESCE(OLD.second_last_name, 'NULL'),
-            ', phone=', COALESCE(OLD.phone, 'NULL'),
-            ', birth_date=', COALESCE(CAST(OLD.birth_date AS CHAR), 'NULL'),
-            ', native_language=', COALESCE(OLD.native_language, 'NULL'),
-            ', prefers_large_text=', CAST(OLD.prefers_large_text AS UNSIGNED),
-            ', status=', CAST(OLD.status AS UNSIGNED),
-            ', creation_date=', OLD.creation_date
-        ),
+         CONCAT('Persona eliminada. ID=', OLD.ID, ', datos personales=[OMITIDOS]'),
          b'1');
 END$$
 
@@ -1092,16 +1048,7 @@ BEGIN
             'Dirección creada. ID=', NEW.ID,
             ', user_ID=', NEW.user_ID,
             ', region_ID=', NEW.region_ID,
-            ', address_type=', NEW.address_type,
-            ', street=', NEW.street,
-            ', ext_number=', NEW.ext_number,
-            ', int_number=', COALESCE(NEW.int_number, 'NULL'),
-            ', neighborhood=', NEW.neighborhood,
-            ', postal_code=', NEW.postal_code,
-            ', reference_notes=', COALESCE(NEW.reference_notes, 'NULL'),
-            ', is_default=', CAST(NEW.is_default AS UNSIGNED),
-            ', status=', CAST(NEW.status AS UNSIGNED),
-            ', creation_date=', NEW.creation_date
+            ', datos de dirección=[OMITIDOS]'
         ),
          b'1');
 END$$
@@ -1120,20 +1067,7 @@ BEGIN
             ' -> ', NEW.user_ID,
             ' | region_ID: ', OLD.region_ID,
             ' -> ', NEW.region_ID,
-            ' | address_type: ', OLD.address_type,
-            ' -> ', NEW.address_type,
-            ' | street: ', OLD.street,
-            ' -> ', NEW.street,
-            ' | ext_number: ', OLD.ext_number,
-            ' -> ', NEW.ext_number,
-            ' | int_number: ', COALESCE(OLD.int_number, 'NULL'),
-            ' -> ', COALESCE(NEW.int_number, 'NULL'),
-            ' | neighborhood: ', OLD.neighborhood,
-            ' -> ', NEW.neighborhood,
-            ' | postal_code: ', OLD.postal_code,
-            ' -> ', NEW.postal_code,
-            ' | reference_notes: ', COALESCE(OLD.reference_notes, 'NULL'),
-            ' -> ', COALESCE(NEW.reference_notes, 'NULL'),
+            ' | datos de dirección=[OMITIDOS]',
             ' | is_default: ', CAST(OLD.is_default AS UNSIGNED),
             ' -> ', CAST(NEW.is_default AS UNSIGNED),
             ' | status: ', CAST(OLD.status AS UNSIGNED),
@@ -1154,13 +1088,7 @@ BEGIN
             'Dirección eliminada. ID=', OLD.ID,
             ', user_ID=', OLD.user_ID,
             ', region_ID=', OLD.region_ID,
-            ', address_type=', OLD.address_type,
-            ', street=', OLD.street,
-            ', ext_number=', OLD.ext_number,
-            ', int_number=', COALESCE(OLD.int_number, 'NULL'),
-            ', neighborhood=', OLD.neighborhood,
-            ', postal_code=', OLD.postal_code,
-            ', reference_notes=', COALESCE(OLD.reference_notes, 'NULL'),
+            ', address details=[REDACTADOS]',
             ', is_default=', CAST(OLD.is_default AS UNSIGNED),
             ', status=', CAST(OLD.status AS UNSIGNED),
             ', creation_date=', OLD.creation_date
@@ -1187,7 +1115,7 @@ BEGIN
             ', profile_photo_url=', COALESCE(NEW.profile_photo_url, 'NULL'),
             ', commission_percent=', NEW.commission_percent,
             ', payout_method=', NEW.payout_method,
-            ', payout_account=', COALESCE(NEW.payout_account, 'NULL'),
+            ', payout_account=[OMITIDO]',
             ', verified=', CAST(NEW.verified AS UNSIGNED),
             ', verification_date=', COALESCE(CAST(NEW.verification_date AS CHAR), 'NULL'),
             ', status=', CAST(NEW.status AS UNSIGNED),
@@ -1222,8 +1150,7 @@ BEGIN
             ' -> ', NEW.commission_percent,
             ' | payout_method: ', OLD.payout_method,
             ' -> ', NEW.payout_method,
-            ' | payout_account: ', COALESCE(OLD.payout_account, 'NULL'),
-            ' -> ', COALESCE(NEW.payout_account, 'NULL'),
+            ' | payout_account=[OMITIDO]',
             ' | verified: ', CAST(OLD.verified AS UNSIGNED),
             ' -> ', CAST(NEW.verified AS UNSIGNED),
             ' | verification_date: ', COALESCE(CAST(OLD.verification_date AS CHAR), 'NULL'),
@@ -1252,7 +1179,7 @@ BEGIN
             ', profile_photo_url=', COALESCE(OLD.profile_photo_url, 'NULL'),
             ', commission_percent=', OLD.commission_percent,
             ', payout_method=', OLD.payout_method,
-            ', payout_account=', COALESCE(OLD.payout_account, 'NULL'),
+            ', payout_account=[REDACTADO]',
             ', verified=', CAST(OLD.verified AS UNSIGNED),
             ', verification_date=', COALESCE(CAST(OLD.verification_date AS CHAR), 'NULL'),
             ', status=', CAST(OLD.status AS UNSIGNED),
@@ -2659,7 +2586,7 @@ ORDER BY `tb_logs`.`operation_date` DESC, `tb_logs`.`ID` DESC;
 
 -- ---------------------------------------------------------------------
 -- 6. DATOS DE PRUEBA (ficticios). Los triggers registran cada INSERT en tb_logs.
---    Contraseña de demostración de todos los usuarios: Demo#2026 (SHA-256).
+--    Contraseña de demostración de todos los usuarios: Serrania#2026 (PBKDF2-SHA256 con sal aleatoria por usuario).
 --    En producción usar bcrypt/argon2 desde la aplicación.
 -- ---------------------------------------------------------------------
 
@@ -2712,14 +2639,14 @@ INSERT INTO `tbc_shipping_carriers` (`ID`, `name`, `carrier_type`, `contact_phon
   (3, 'Recolección Serranía (acopio)', 'Recolección propia', '7615550103', 0, 0.0, 0.0);
 
 INSERT INTO `tb_users` (`ID`, `email`, `nick`, `password`, `role_ID`) VALUES
-  (1, 'admin.serrania@example.com', 'admin_serrania', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 1),
-  (2, 'maria.hernandez@example.com', 'maria_hernandez', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (3, 'juan.perez@example.com', 'juan_perez', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (4, 'rosa.martinez@example.com', 'rosa_martinez', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (5, 'pedro.cruz@example.com', 'pedro_cruz', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 2),
-  (6, 'ana.lopez@example.com', 'ana_lopez', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 3),
-  (7, 'carlos.ramirez@example.com', 'carlos_ramirez', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 3),
-  (8, 'lucia.fernandez@example.com', 'lucia_fernandez', '163ad2970e1415a3a48e28676e0a5aae2cf7f898745611b7c61b84e7282a70f7', 3);
+  (1, 'admin.serrania@example.com', 'admin_serrania', 'pbkdf2$210000$14392aa4d8e3d202880969926adbda38$5f690fda24d93c097eb55d8b5b6d0e513fa4bdcb7f9678f681860050acd8cd16', 1),
+  (2, 'maria.hernandez@example.com', 'maria_hernandez', 'pbkdf2$210000$a11011a421c083803459307a549c902d$994e67a4f65e3e4a549f524878e4f65a6b8b7405b881634f825c48fd74be31a3', 2),
+  (3, 'juan.perez@example.com', 'juan_perez', 'pbkdf2$210000$dc40abd5ec23e59bb2077bcc455194f9$6ad5ce911e26f6778926ffcad0a2c0664e83f7b80ef334c3994ec43e3cf7e47e', 2),
+  (4, 'rosa.martinez@example.com', 'rosa_martinez', 'pbkdf2$210000$a2e8f1b6feb946c22484f9410f4e4345$01aed817df937cbcdba8bcc8f9f15da9801b4c785299212ce18f4066af807e49', 2),
+  (5, 'pedro.cruz@example.com', 'pedro_cruz', 'pbkdf2$210000$630e79fa605e8d07b3612973aedfb26e$a17372e0633a944e5d6da3c54ea29b8e48f1aef8c1536756c38a1f2d74358030', 2),
+  (6, 'ana.lopez@example.com', 'ana_lopez', 'pbkdf2$210000$9b67103e89805473d118ede7dc9db1e3$58160106cf632f38bf23f087f060c1be30a68f04a81a83c73b2016ac961fdd2e', 3),
+  (7, 'carlos.ramirez@example.com', 'carlos_ramirez', 'pbkdf2$210000$febb793f19292c9c387bc19e4a2f7a4b$2492d67d2b0b96dd03dd3575b44318b5a64dfbbc12fa36353ca8e4987e059f66', 3),
+  (8, 'lucia.fernandez@example.com', 'lucia_fernandez', 'pbkdf2$210000$7d60c66256f9ea0616ffa10c5a845fe4$b8b89b27bee0243acbfaf3c6b79ff3809e02a6087015ead7af1c8d8d56ac2d41', 3);
 
 INSERT INTO `tb_people` (`ID`, `user_ID`, `first_name`, `last_name`, `second_last_name`, `phone`, `birth_date`, `native_language`, `prefers_large_text`) VALUES
   (1, 1, 'Administrador', 'Serranía', NULL, '7615550001', NULL, 'Español', 0),
@@ -2741,8 +2668,8 @@ INSERT INTO `tb_user_addresses` (`ID`, `user_ID`, `region_ID`, `address_type`, `
   (7, 8, 8, 'Envío', 'Calle 5 de Mayo', '301', '2', 'Centro Histórico', '72000', 'Timbre del segundo piso', 1);
 
 INSERT INTO `tb_artisan_profiles` (`ID`, `user_ID`, `region_ID`, `workshop_name`, `biography`, `cultural_story`, `profile_photo_url`, `commission_percent`, `payout_method`, `payout_account`, `verified`, `verification_date`) VALUES
-  (1, 2, 4, 'Taller Tejidos Cuetzalan', 'Tejedora de telar de cintura con más de 30 años de experiencia.', 'Heredó la técnica de su madre y abuela, y la enseña a nuevas generaciones.', 'https://serrania-marketplace.example/img/artisans/maria.jpg', 8.0, 'Transferencia SPEI', '000000000000000001', 1, '2026-10-05 12:00:00'),
-  (2, 3, 5, 'Amate San Pablito', 'Elabora papel amate de forma tradicional.', 'Su familia conserva el proceso ancestral de elaboración del papel.', 'https://serrania-marketplace.example/img/artisans/juan.jpg', 8.0, 'Transferencia SPEI', '000000000000000002', 1, '2026-10-05 12:30:00'),
+  (1, 2, 4, 'Taller Tejidos Cuetzalan', 'Tejedora de telar de cintura con más de 30 años de experiencia.', 'Heredó la técnica de su madre y abuela, y la enseña a nuevas generaciones.', 'https://serrania-marketplace.example/img/artisans/maria.jpg', 8.0, 'Transferencia SPEI', 'NULL', 1, '2026-10-05 12:00:00'),
+  (2, 3, 5, 'Amate San Pablito', 'Elabora papel amate de forma tradicional.', 'Su familia conserva el proceso ancestral de elaboración del papel.', 'https://serrania-marketplace.example/img/artisans/juan.jpg', 8.0, 'Transferencia SPEI', 'NULL', 1, '2026-10-05 12:30:00'),
   (3, 4, 3, 'Maderas Zacatlán', 'Talladora de madera especializada en cajas y utensilios.', NULL, 'https://serrania-marketplace.example/img/artisans/rosa.jpg', 8.0, 'Retiro en efectivo', NULL, 1, '2026-10-06 10:00:00'),
   (4, 5, 1, 'Barro de la Sierra', 'Alfarero de tradición familiar en Xicotepec.', 'Trabaja el barro rojo con técnicas totonacas.', 'https://serrania-marketplace.example/img/artisans/pedro.jpg', 7.5, 'OXXO', NULL, 1, '2026-10-06 11:00:00');
 

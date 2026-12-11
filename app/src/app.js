@@ -19,6 +19,10 @@ app.set('view engine', 'ejs');
 app.set('views', env.viewsDir);
 
 app.use(securityHeaders);
+app.use((req, res, next) => {
+  if (env.isProd && !req.secure) return res.redirect(308, `https://${req.get('host')}${req.originalUrl}`);
+  next();
+});
 app.use(compression());
 app.use(generalLimiter);
 

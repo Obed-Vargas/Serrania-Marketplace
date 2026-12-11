@@ -62,6 +62,7 @@
             <div class="field">
               <label for="payoutAccount">Cuenta o CLABE</label>
               <input class="input" id="payoutAccount" name="payoutAccount" maxlength="30" placeholder="<%= profile.payout_account_masked %>">
+              <label><input type="checkbox" name="clearPayoutAccount" value="1"> Eliminar cuenta de cobro guardada</label>
               <span class="hint">Déjalo vacío para conservar la cuenta actual. Se cifra con AES-256-GCM.</span>
             </div>
           </div>

@@ -1,5 +1,5 @@
 const { query, one, transaction } = require('../db');
-const { hashPassword, verifyPassword } = require('./cryptoService');
+const { hashPassword, verifyPassword, encryptField } = require('./cryptoService');
 const audit = require('./auditService');
 
 const userSelect = `
@@ -109,7 +109,7 @@ async function register(data) {
            (user_ID, region_ID, workshop_name, biography, cultural_story, commission_percent, payout_method, payout_account)
          VALUES (?, ?, ?, ?, ?, 8.00, ?, ?)`,
         [userId, data.regionId, data.workshopName, data.biography, data.culturalStory || null,
-          data.payoutMethod, data.payoutAccount || null]
+          data.payoutMethod, data.payoutAccount ? encryptField(data.payoutAccount) : null]
       );
       artisanId = apRes.insertId;
       await conn.execute(

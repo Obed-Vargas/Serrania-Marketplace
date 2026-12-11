@@ -363,8 +363,9 @@ router.post('/perfil', asyncHandler(async (req, res) => {
   }
   await query(
     `UPDATE tb_artisan_profiles SET workshop_name = ?, biography = ?, cultural_story = ?, region_ID = ?,
-       payout_method = ?, payout_account = COALESCE(?, payout_account) WHERE ID = ? AND user_ID = ?`,
+       payout_method = ?, payout_account = CASE WHEN ? = 1 THEN NULL ELSE COALESCE(?, payout_account) END WHERE ID = ? AND user_ID = ?`,
     [workshopName, biography, culturalStory || null, regionId, payoutMethod,
+      req.body.clearPayoutAccount === '1' ? 1 : 0,
       payoutAccount ? encryptField(payoutAccount) : null, req.user.artisanId, req.user.id]
   );
   await audit.log(req, { action: 'artesano_perfil', entity: 'tb_artisan_profiles', entityId: req.user.artisanId, detail: 'Perfil y datos de cobro actualizados (cuenta cifrada AES-256-GCM)' });

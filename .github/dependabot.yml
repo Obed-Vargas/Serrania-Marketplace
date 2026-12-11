@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /API/api
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /API/api
+    schedule:
+      interval: weekly

@@ -9,6 +9,9 @@
     "dev": "node --watch src/server.js",
     "db:load": "node scripts/load-db.js",
     "db:backup": "node scripts/backup.js",
+    "db:restore": "node scripts/restore.js",
+    "db:protect-data": "node scripts/protect-data.js",
+    "audit:deps": "npm audit --audit-level=moderate",
     "gen:qr": "node scripts/generate-qr.js",
     "check": "node scripts/check.js"
   },

@@ -41,7 +41,7 @@ router.post('/mi-cuenta/direcciones', requireCustomer, noStore, asyncHandler(asy
     });
   }
   await orderService.addAddress(req.user.id, data);
-  await audit.log(req, { action: 'direccion_crear', entity: 'tb_user_addresses', detail: `${data.street} ${data.extNumber}, ${data.neighborhood}` });
+  await audit.log(req, { action: 'direccion_crear', entity: 'tb_user_addresses', detail: 'Dirección guardada; datos omitidos del registro.' });
   setFlash(req, 'success', 'Dirección guardada.');
   res.redirect('/mi-cuenta/direcciones');
 }));
@@ -55,11 +55,13 @@ router.post('/mi-cuenta/direcciones/:id/eliminar', requireCustomer, noStore, asy
   }
   const used = await one('SELECT COUNT(*) AS total FROM tb_orders WHERE shipping_address_ID = ?', [id]);
   if (Number(used?.total || 0) > 0) {
-    await query('UPDATE tb_user_addresses SET status = 0, is_default = 0 WHERE ID = ?', [id]);
+    await query(`UPDATE tb_user_addresses SET status = 0, is_default = 0,
+      street = 'ELIMINADO', ext_number = 'ELIMINADO', int_number = NULL,
+      neighborhood = 'ELIMINADO', postal_code = '00000', reference_notes = NULL WHERE ID = ?`, [id]);
   } else {
     await query('DELETE FROM tb_user_addresses WHERE ID = ?', [id]);
   }
-  await audit.log(req, { action: 'direccion_eliminar', entity: 'tb_user_addresses', entityId: id, detail: address.street });
+  await audit.log(req, { action: 'direccion_eliminar', entity: 'tb_user_addresses', entityId: id, detail: 'Datos de dirección eliminados o anonimizados.' });
   setFlash(req, 'success', 'Dirección eliminada.');
   res.redirect('/mi-cuenta/direcciones');
 }));

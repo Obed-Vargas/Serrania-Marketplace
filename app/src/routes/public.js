@@ -149,7 +149,7 @@ router.post('/checkout/direccion', requireCustomer, asyncHandler(async (req, res
     return res.redirect('/checkout');
   }
   await orderService.addAddress(req.user.id, data);
-  await audit.log(req, { action: 'direccion_crear', entity: 'tb_user_addresses', detail: `${data.street} ${data.extNumber}, ${data.neighborhood}` });
+  await audit.log(req, { action: 'direccion_crear', entity: 'tb_user_addresses', detail: 'Dirección guardada; datos omitidos del registro.' });
   setFlash(req, 'success', 'Dirección guardada.');
   res.redirect('/checkout');
 }));

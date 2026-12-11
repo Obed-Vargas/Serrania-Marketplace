@@ -1,4 +1,6 @@
+import os
 from fastapi import FastAPI
+from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
 from sqlalchemy import text
 
 from app.audit import AuditMiddleware, router as audit_router
@@ -10,6 +12,11 @@ from app.db_sql import engine
 from app.integration import router as integration_router
 
 app = FastAPI(title="API Híbrida Serranía Marketplace", version="0.6.0")
+
+if os.getenv("NODE_ENV") == "production" and os.getenv("FORCE_HTTPS") != "1":
+    raise RuntimeError("La API requiere FORCE_HTTPS=1 en producción.")
+if os.getenv("FORCE_HTTPS") == "1":
+    app.add_middleware(HTTPSRedirectMiddleware)
 
 app.add_middleware(AuditMiddleware)
 

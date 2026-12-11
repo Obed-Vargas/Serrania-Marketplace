@@ -12,6 +12,7 @@ function required(name, fallback) {
   const value = process.env[name] || fallback;
   if (!value) {
     console.error(`[config] Falta la variable ${name}. Revisa app/.env.example`);
+    if (process.env.NODE_ENV === 'production') throw new Error(`Falta la variable obligatoria ${name}`);
   }
   return value;
 }
@@ -35,11 +36,15 @@ const env = {
     allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === '1',
     connectionLimit: Number(process.env.DB_POOL || 10)
   },
-  sessionSecret: required('SESSION_SECRET', crypto.randomBytes(48).toString('hex')),
+  sessionSecret: required('SESSION_SECRET', process.env.NODE_ENV === 'production' ? '' : crypto.randomBytes(48).toString('hex')),
   fieldKey: process.env.FIELD_ENCRYPTION_KEY || '',
   sessionMaxHours: Number(process.env.SESSION_MAX_HOURS || 8),
   platformName: 'Serranía Marketplace'
 };
+
+if (env.isProd && (!env.fieldKey || !env.baseUrl.startsWith('https://') || !env.trustProxy)) {
+  throw new Error('Producción requiere FIELD_ENCRYPTION_KEY, BASE_URL HTTPS y TRUST_PROXY=1 detrás del proxy TLS.');
+}
 
 if (!fs.existsSync(env.uploadsDir)) {
   fs.mkdirSync(env.uploadsDir, { recursive: true });

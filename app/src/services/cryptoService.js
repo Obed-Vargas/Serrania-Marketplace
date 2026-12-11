@@ -28,17 +28,15 @@ function verifyPassword(password, stored) {
 
   if (value.startsWith('pbkdf2$')) {
     const [, iterations, saltHex, hashHex] = value.split('$');
-    const derived = crypto.pbkdf2Sync(String(password), Buffer.from(saltHex, 'hex'), Number(iterations), KEY_LEN, DIGEST);
+    const rounds = Number(iterations);
+    if (!Number.isInteger(rounds) || rounds < ITERATIONS || rounds > 2_000_000 || !/^[a-f0-9]{32}$/i.test(saltHex) || !/^[a-f0-9]{64}$/i.test(hashHex)) {
+      return { ok: false, needsRehash: false };
+    }
+    const derived = crypto.pbkdf2Sync(String(password), Buffer.from(saltHex, 'hex'), rounds, KEY_LEN, DIGEST);
     return {
       ok: safeEqual(toHex(derived), hashHex),
-      needsRehash: Number(iterations) < ITERATIONS
+      needsRehash: false
     };
-  }
-
-  // Compatibilidad con los hashes SHA-256 heredados del script SQL.
-  if (/^[a-f0-9]{64}$/i.test(value)) {
-    const digest = crypto.createHash('sha256').update(String(password)).digest('hex');
-    return { ok: safeEqual(digest, value), needsRehash: true };
   }
 
   return { ok: false, needsRehash: false };
@@ -61,12 +59,13 @@ function encryptField(plain) {
   const cipher = crypto.createCipheriv('aes-256-gcm', fieldKey(), iv);
   const encrypted = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
+  // Base64url solo representa bytes binarios; AES-GCM es lo que cifra y autentica.
   return `enc:v1:${iv.toString('base64url')}:${tag.toString('base64url')}:${encrypted.toString('base64url')}`;
 }
 
 function decryptField(value) {
   if (!value) return null;
-  if (!String(value).startsWith('enc:v1:')) return String(value);
+  if (!String(value).startsWith('enc:v1:')) return null;
   const parts = String(value).split(':');
   if (parts.length !== 5) return null;
   try {

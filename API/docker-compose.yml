@@ -82,12 +82,14 @@ services:
     container_name: serrania_api
     restart: always
     environment:
+      NODE_ENV: ${NODE_ENV:-development}
       SQL_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_db:5432/${POSTGRES_DB}
       MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/?authSource=admin
       MONGO_DB: ${MONGO_DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
+      FORCE_HTTPS: ${FORCE_HTTPS:-0}
     ports:
-      - "${API_PORT}:8000"
+      - "127.0.0.1:${API_PORT}:8000"
     depends_on:
       postgres_db:
         condition: service_healthy
