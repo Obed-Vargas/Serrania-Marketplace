@@ -11,8 +11,8 @@ async function attachUser(req, res, next) {
         res.locals.user = null;
         return next();
       }
-      req.user = user;
-      req.session.user = authService.publicUser(user);
+      req.user = authService.publicUser(user);
+      req.session.user = req.user;
       res.locals.user = req.session.user;
     } else {
       req.user = null;

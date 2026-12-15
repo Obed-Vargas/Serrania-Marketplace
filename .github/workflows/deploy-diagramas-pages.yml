@@ -1,0 +1,66 @@
+name: Publicar diagramas en GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - Obed
+    paths:
+      - '.github/workflows/deploy-diagramas-pages.yml'
+      - 'documentacion/workflow/**'
+      - 'documentacion/DiagramaDeGantt/**'
+      - 'documentacion/ModelBusinesCanvas/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar solo los diagramas publicados
+        run: |
+          mkdir -p _site/documentacion/workflow
+          mkdir -p _site/documentacion/DiagramaDeGantt
+          mkdir -p _site/documentacion/ModelBusinesCanvas
+          cp documentacion/workflow/workflow-serrania-marketplace.html _site/documentacion/workflow/
+          cp -R documentacion/DiagramaDeGantt/. _site/documentacion/DiagramaDeGantt/
+          cp -R documentacion/ModelBusinesCanvas/. _site/documentacion/ModelBusinesCanvas/
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="es">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Diagramas de Serranía Marketplace</title>
+          <h1>Diagramas de Serranía Marketplace</h1>
+          <ul>
+            <li><a href="documentacion/workflow/workflow-serrania-marketplace.html">Diagrama de Workflow</a></li>
+            <li><a href="documentacion/DiagramaDeGantt/diagramaDeGantt.html">Diagrama de Gantt</a></li>
+          </ul>
+          </html>
+          EOF
+
+      - name: Subir sitio de GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publicar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
