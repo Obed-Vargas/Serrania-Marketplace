@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serranía Marketplace — Arquitectura y Workflow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FBFAF7',
+            forest: '#0F3D2E',
+            deep: '#14532D',
+            gold: '#C9A227',
+            ink: '#14231C',
+            border: '#E2E6E1'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FBFAF7;
+      color: #14231C;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -16; }
+    }
+    .connector-active {
+      stroke: #C9A227 !important;
+      stroke-width: 2.5 !important;
+      stroke-dasharray: 5 3;
+      animation: dashFlow 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-cream text-ink">
+
+  <!-- Backdrop móvil -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-ink/40 z-30 hidden lg:hidden"></div>
+
+  <!-- Barra Lateral Izquierda (8 secciones exactas adaptadas a Serranía Marketplace) -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-forest text-cream flex flex-col border-r border-deep transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-deep flex items-center justify-between">
+      <div>
+        <span class="block text-sm font-bold tracking-tight text-cream">Serranía Marketplace</span>
+        <span class="block text-[11px] text-gold font-medium">Sierra Norte de Puebla</span>
+      </div>
+      <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-cream/80 hover:text-cream" aria-label="Cerrar menú">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label="Navegación principal">
+      <!-- Renderizado dinámico de los 8 ítems -->
+    </nav>
+  </aside>
+
+  <!-- Contenedor Principal -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Cabecera Funcional -->
+    <header class="bg-white border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between gap-4 sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg border border-border bg-cream text-forest" aria-label="Abrir menú">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
+          <h1 id="view-title" class="text-base sm:text-lg font-bold text-forest truncate">Dashboard</h1>
+          <p id="view-subtitle" class="text-xs text-ink/70 truncate">Vista general de arquitectura y estado de los 4 productos</p>
+        </div>
+      </div>
+
+      <!-- Controles de Workflow (visibles solo en #/workflow) -->
+      <div id="workflow-controls" class="hidden flex-wrap items-center gap-1.5">
+        <button onclick="stepPrev()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream hover:border-forest transition">Anterior</button>
+        <button onclick="toggleSim()" id="btn-sim" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-deep text-cream hover:opacity-95 transition">Simular</button>
+        <button onclick="stepNext()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-cream hover:border-forest transition">Siguiente</button>
+      </div>
+    </header>
+
+    <!-- Sub-barra de filtros/tabs context-aware (solo cuando la vista tiene sub-modos) -->
+    <div id="subnav-bar" class="hidden bg-white border-b border-border px-4 sm:px-6 py-2 flex-wrap items-center gap-1.5"></div>
+
+    <!-- Área de Contenido Activo -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  </div>
+
+  <script>
+    // 1. Definición de los 8 ítems de la barra lateral (mapeados de image_e9b522.png)
+    const NAV_ITEMS = [
+      {
+        id: 'dashboard',
+        label: 'Dashboard',
+        subtitle: 'Vista general de arquitectura, métricas de componentes y 4 productos principales',
+        icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+      },
+      {
+        id: 'workflow',
+        label: 'Workflow',
+        subtitle: 'Flujos operativos (Compra, Artesano, Admin) y ciclo de desarrollo de 6 etapas',
+        icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V11a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v.5"/>'
+      },
+      {
+        id: 'marketplace-web',
+        label: 'Marketplace Web',
+        subtitle: 'Catálogo público, fichas de producto, certificados QR, carrito y checkout sandbox',
+        icon: '<path d="M12 2L15 8l6 1-4.5 4.5L17.5 20 12 17l-5.5 3 1-6.5L3 9l6-1 3-6z"/>'
+      },
+      {
+        id: 'backend-api',
+        label: 'Backend y API Híbrida',
+        subtitle: 'Servicios FastAPI (Python 3.12), JWT, CRUD híbrido y GraphQL Apollo Server',
+        icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'
+      },
+      {
+        id: 'paneles',
+        label: 'Paneles de Gestión',
+        subtitle: 'Panel del Artesano (AES-256-GCM, liquidaciones 8%) y Panel Administrativo (Xicotepec)',
+        icon: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="6" y1="8" x2="11" y2="8"/><line x1="6" y1="12" x2="14" y2="12"/>'
+      },
+      {
+        id: 'bases-de-datos',
+        label: 'Bases de Datos',
+        subtitle: 'Persistencia políglota: MySQL 8.0 (principal), PostgreSQL 16 (relacional) y MongoDB 7 (NoSQL)',
+        icon: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>'
+      },
+      {
+        id: 'infraestructura',
+        label: 'Infraestructura',
+        subtitle: 'Contenedores Docker Compose, CI/CD con GitHub Actions, Dependabot y servidor VPS',
+        icon: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>'
+      },
+      {
+        id: 'documentacion',
+        label: 'Documentación',
+        subtitle: 'Controles OWASP, criptografía PBKDF2 / AES-256-GCM, alcance v1 sandbox y roles',
+        icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+      }
+    ];
+
+    // 2. Datos de los flujos para la vista Workflow
+    const WORKFLOW_MODES = {
+      compra: {
+        label: 'Flujo de Compra (7 pasos)',
+        nodes: [
+          { num: '01', role: 'Cliente', title: 'Exploración de catálogo', desc: 'Filtrado por categoría, región de la Sierra Norte de Puebla, técnica y precio.', tech: 'Node.js + Express + EJS / MySQL 8', io: 'Entrada: Filtros → Salida: Listado de piezas verificadas' },
+          { num: '02', role: 'Cliente', title: 'Carrito de compras', desc: 'Selección de piezas artesanales con validación de inventario disponible por taller.', tech: 'Express Session + Token CSRF', io: 'Entrada: ID Pieza + Cantidad → Salida: Carrito activo' },
+          { num: '03', role: 'Cliente', title: 'Dirección y pago sandbox', desc: 'Selección de domicilio en México y método simulado (Tarjeta, SPEI, OXXO o Wallet) sin cargos reales.', tech: 'Checkout Sandbox + Rate Limit', io: 'Entrada: Dirección + Pago Sandbox → Salida: Autorización simulada' },
+          { num: '04', role: 'Cliente', title: 'Confirmación de pedido', desc: 'Generación de folio de orden con desglose por taller y opción de cancelación con reembolso sandbox.', tech: 'Express + EJS + MySQL 8', io: 'Entrada: Pago aprobado → Salida: Comprobante y folio único' },
+          { num: '05', role: 'Sistema / BD', title: 'Registro y emisión de guía', desc: 'Cálculo de comisión (8% por defecto) por línea de pedido, generación de guía por taller y auditoría.', tech: 'MySQL 8 (Triggers -> tb_logs)', io: 'Entrada: Orden confirmada → Salida: Liquidación + Guía logística' },
+          { num: '06', role: 'Cliente', title: 'Seguimiento y certificado QR', desc: 'Consulta de rastreo y verificación pública del certificado QR (taller, técnica, comunidad y relato).', tech: 'Verificador QR + FastAPI + GraphQL', io: 'Entrada: Código QR / Folio → Salida: Certificado y estado' },
+          { num: '07', role: 'Artesano & Admin', title: 'Preparación y consolidación', desc: 'El taller actualiza estado del artículo y administración consolida guías vía centro de acopio Xicotepec.', tech: 'Panel Artesano + Panel Admin', io: 'Entrada: Guías por taller → Salida: Ruta consolidada Xicotepec' }
+        ]
+      },
+      artesano: {
+        label: 'Flujo del Artesano (5 pasos)',
+        nodes: [
+          { num: '01', role: 'Artesano', title: 'Registro y perfil de taller', desc: 'Alta de cuenta protegida con PBKDF2-SHA256 y configuración de comunidad y biografía artesanal.', tech: 'PBKDF2-SHA256 + MySQL 8', io: 'Entrada: Datos del taller → Salida: Perfil público verificado' },
+          { num: '02', role: 'Artesano', title: 'Publicación con certificado QR', desc: 'Carga de fotos (JPG/PNG/WebP), técnica, materiales, inventario y emisión automática de certificado QR.', tech: 'Multer (JPG/PNG/WebP) + Generador QR', io: 'Entrada: Ficha e imágenes → Salida: Pieza activa + QR único' },
+          { num: '03', role: 'Artesano', title: 'Atención de pedidos', desc: 'Visualización de artículos vendidos del taller y actualización de estado de preparación y entrega.', tech: 'Panel del Artesano + Triggers tb_logs', io: 'Entrada: Pedido pagado → Salida: Artículo listo para recolección' },
+          { num: '04', role: 'Artesano', title: 'Liquidaciones quincenales', desc: 'Consulta de desglose transparente por línea vendida: monto bruto, comisión (8%) y neto a recibir.', tech: 'Vistas SQL de liquidación (MySQL 8)', io: 'Entrada: Ventas del periodo → Salida: Desglose Bruto/Comisión/Neto' },
+          { num: '05', role: 'Artesano', title: 'Relato cultural y cobro cifrado', desc: 'Edición de relato cultural y resguardo de cuenta bancaria cifrada con AES-256-GCM y enmascarada.', tech: 'Cifrado AES-256-GCM', io: 'Entrada: CLABE/Cuenta → Salida: Registro cifrado enmascarado' }
+        ]
+      },
+      admin: {
+        label: 'Flujo Administrativo (5 pasos)',
+        nodes: [
+          { num: '01', role: 'Administrador', title: 'Indicadores y control de acceso', desc: 'Supervisión de ventas mensuales, categorías y talleres bajo control estricto de rol (HTTP 403).', tech: 'Middleware RBAC + Vistas SQL', io: 'Entrada: Sesión Admin → Salida: Métricas operativas' },
+          { num: '02', role: 'Administrador', title: 'Verificación y moderación', desc: 'Validación de talleres de la Sierra Norte de Puebla y moderación de piezas publicadas en catálogo.', tech: 'Panel Administrativo + MySQL 8', io: 'Entrada: Solicitud taller/pieza → Salida: Estado aprobado/pausado' },
+          { num: '03', role: 'Administrador', title: 'Pagos sandbox y cancelaciones', desc: 'Gestión de pagos simulados, autorizaciones de liquidación y reembolsos con reversión de stock.', tech: 'Transacciones SQL + Modo Sandbox', io: 'Entrada: Movimiento financiero → Salida: Estado conciliado' },
+          { num: '04', role: 'Administrador', title: 'Consolidación logística por ruta', desc: 'Agrupación de guías con mismo origen/destino y enrutamiento por el centro de acopio en Xicotepec.', tech: 'Módulo de Logística Consolidada', io: 'Entrada: Guías dispersas → Salida: Envío consolidado eco-eficiente' },
+          { num: '05', role: 'Administrador', title: 'Auditoría, usabilidad y CSV', desc: 'Revisión de bitácora dual (App + tb_logs), eventos de seguridad, pruebas de usabilidad y exportación CSV.', tech: 'Bitácora Dual + Exportador CSV', io: 'Entrada: Filtros de fecha/evento → Salida: Reporte CSV descargable' }
+        ]
+      },
+      desarrollo: {
+        label: 'Ciclo de Desarrollo (6 etapas)',
+        nodes: [
+          { num: '01', role: 'Equipo / Actores', title: 'Análisis y definición', desc: 'Modelo de comercio justo, comisión 8%, certificados QR y delimitación v1.0 en sandbox.', tech: 'Business Model Canvas + Especificación', io: 'Entrada: Problemática regional → Salida: Alcance y reglas v1' },
+          { num: '02', role: 'UI/UX', title: 'Identidad y diseño UI', desc: 'Paleta institucional (#0F3D2E, #14532D, #C9A227, #FBFAF7, #14231C), sketches, wireframes y Figma.', tech: 'Sistema de Diseño + Figma + HTML5/CSS3', io: 'Entrada: Requerimientos → Salida: Prototipos responsivos' },
+          { num: '03', role: 'Web & BD', title: 'Marketplace Web y paneles', desc: 'Implementación en Node.js + Express + EJS con base MySQL 8 (25 tablas, 72 triggers, 24 vistas).', tech: 'Node.js 20 + Express 4 + EJS + MySQL 8', io: 'Entrada: Diseño UI → Salida: Web pública + Paneles' },
+          { num: '04', role: 'API Híbrida', title: 'FastAPI, PostgreSQL, MongoDB y GraphQL', desc: 'Servicios REST JWT en FastAPI, persistencia híbrida y servicio GraphQL (Apollo) para reseñas.', tech: 'FastAPI + PostgreSQL 16 + MongoDB 7 + GraphQL', io: 'Entrada: Eventos/Reseñas → Salida: API híbrida desacoplada' },
+          { num: '05', role: 'Seguridad & QA', title: 'Seguridad, auditoría y pruebas', desc: 'PBKDF2-SHA256, AES-256-GCM, CSRF, rate limit, pruebas OWASP, usabilidad y auditorías npm/pip.', tech: 'OWASP + PBKDF2 + AES-256-GCM + Audits', io: 'Entrada: Sistema integrado → Salida: Validación de seguridad' },
+          { num: '06', role: 'DevOps', title: 'Despliegue y documentación', desc: 'Contenedores Docker Compose, VPS con TLS, respaldos cifrados y documentación técnica completa.', tech: 'Docker Compose + GitHub Actions + VPS', io: 'Entrada: Builds auditados → Salida: Entorno desplegado' }
+        ]
+      }
+    };
+
+    // 3. Datos interactivos para las secciones de arquitectura (Nodos inspeccionables)
+    const ARCHITECTURE_VIEWS = {
+      'marketplace-web': {
+        sections: [
+          { title: 'Catálogo y Búsqueda Pública', tag: 'Node.js + Express + EJS', summary: 'Exploración por categoría artesanal, municipio/región de la Sierra Norte, rango de precios y ordenamiento.', details: ['Renderizado del lado del servidor con plantillas EJS', 'Fichas detalladas con técnica, materiales y perfil del taller', 'Paginación y filtros combinables sin recargas innecesarias'] },
+          { title: 'Verificación de Autenticidad QR', tag: 'Propiedad Colectiva', summary: 'Cada pieza publicada emite un código QR verificable públicamente sin necesidad de iniciar sesión.', details: ['Muestra taller creador, comunidad de origen y técnica', 'Despliega el relato cultural y aviso de propiedad colectiva', 'Consulta directa mediante escaneo QR o código alfanumérico'] },
+          { title: 'Carrito y Checkout Sandbox', tag: 'Modo Sandbox v1.0', summary: 'Flujo completo de compra directa al taller con simulación de pagos (Tarjeta, SPEI, OXXO y Wallet).', details: ['No realiza cargos reales a tarjetas ni cuentas bancarias', 'División automática de guías cuando el carrito incluye varios talleres', 'Cancelación de pedidos con reembolso simulado y reposición de stock'] },
+          { title: 'Sesiones y Middleware Web', tag: 'Seguridad HTTP', summary: 'Gestión de sesiones persistentes almacenadas en MySQL con protección contra CSRF y abuso de peticiones.', details: ['Sesiones respaldadas en base de datos MySQL 8', 'Tokens CSRF en formularios de carrito, checkout y perfil', 'Cabeceras HTTP de seguridad y rate limiting en rutas críticas'] }
+        ]
+      },
+      'backend-api': {
+        sections: [
+          { title: 'API REST Híbrida (FastAPI)', tag: 'Python 3.12 + FastAPI', summary: 'Servicios de integración de alto rendimiento que orquestan operaciones entre PostgreSQL y MongoDB.', details: ['Autenticación mediante tokens JWT y verificación PBKDF2', 'Endpoints CRUD sobre PostgreSQL 16 y MongoDB 7', 'Health checks activos para monitorear disponibilidad de ambos motores'] },
+          { title: 'Compensación de Consistencia Híbrida', tag: 'Tolerancia a Fallos', summary: 'Mecanismo de compensación ante fallos de escritura cuando se actualizan estados entre SQL y NoSQL.', details: ['Sincronización de estados de pedido y eventos de seguimiento', 'Rollback/compensación si falla la escritura secundaria en MongoDB', 'Trazabilidad completa de operaciones entre servicios'] },
+          { title: 'Servicio GraphQL de Reseñas', tag: 'Apollo Server + MongoDB', summary: 'Capa de consultas y mutaciones flexibles para reseñas verificadas de productos y seguimiento.', details: ['Consultas tipadas de valoraciones por pieza y taller', 'Mutaciones protegidas con registro de auditoría en MongoDB', 'Optimizado para evitar over-fetching en fichas de producto'] },
+          { title: 'Comunicación Web ↔ API', tag: 'HTTP / JSON', summary: 'Integración desacoplada entre la aplicación principal Express y el ecosistema de servicios Python/Node.', details: ['Contratos JSON documentados automáticamente con OpenAPI/Swagger', 'Separación de cargas transaccionales y documentales', 'Listo para futuras integraciones institucionales'] }
+        ]
+      },
+      'paneles': {
+        sections: [
+          { title: 'Panel del Artesano: Catálogo y Pedidos', tag: 'Rol: Artesano', summary: 'Autogestión completa del taller artesanal: publicación, edición, pausa y atención de órdenes.', details: ['Subida validada de fotografías en JPG, PNG o WebP con límite de peso', 'Actualización individual del estado de cada artículo vendido', 'Edición de biografía del taller y relato cultural de las piezas'] },
+          { title: 'Panel del Artesano: Liquidaciones y Cobro', tag: 'AES-256-GCM + 8% Comisión', summary: 'Transparencia financiera por cada pieza vendida y resguardo criptográfico de datos bancarios.', details: ['Cálculo por línea de pedido: Bruto − Comisión (8%) = Neto al taller', 'Consulta de cortes y liquidaciones quincenales', 'Cifrado autenticado AES-256-GCM en servidor y visualización enmascarada'] },
+          { title: 'Panel Admin: Verificación y Moderación', tag: 'Rol: Administrador', summary: 'Control de calidad y autenticidad para garantizar que los talleres pertenezcan a la Sierra Norte.', details: ['Verificación documental de talleres antes de operar', 'Moderación de productos y estados de publicación', 'Gestión de usuarios, roles y permisos (HTTP 403 en accesos indebidos)'] },
+          { title: 'Panel Admin: Logística Consolidada y Auditoría', tag: 'Centro de Acopio Xicotepec', summary: 'Optimización de envíos regionales, bitácora dual de seguridad y exportación de reportes.', details: ['Consolidación de guías por ruta pasando por Xicotepec para reducir costos y CO₂', 'Inspección de bitácora de aplicación, base de datos (tb_logs) y pruebas de usabilidad', 'Descarga de reportes de ventas y comisiones en formato CSV'] }
+        ]
+      },
+      'bases-de-datos': {
+        sections: [
+          { title: 'MySQL 8.0 — Base Principal del Marketplace', tag: 'db_serrania_marketplace', summary: 'Núcleo transaccional del sistema web con integridad referencial, triggers de auditoría y vistas.', details: ['25 tablas totales: 24 tablas de negocio + 1 tabla de auditoría (tb_logs)', '72 triggers automatizados para trazabilidad de inserciones, cambios y borrados', '24 vistas SQL para reportes, liquidaciones, sesiones y consultas operativas'] },
+          { title: 'PostgreSQL 16 — Datos Relacionales API', tag: 'API Híbrida SQL', summary: 'Motor relacional dedicado a los servicios de integración de la API híbrida en FastAPI.', details: ['Almacena catálogo sincronizado, pedidos de integración y envíos', 'Esquema normalizado con restricciones estrictas de integridad', 'Administrable mediante interfaz web pgAdmin en entorno Docker'] },
+          { title: 'MongoDB 7.0 — Documental y Auditoría', tag: 'NoSQL + GraphQL', summary: 'Almacenamiento flexible de documentos JSON para reseñas, eventos de rastreo y logs.', details: ['Colecciones para reseñas de productos consumidas por GraphQL', 'Bitácora de eventos de seguimiento logístico en tiempo real', 'Administrable mediante Mongo Express en entorno contenedorizado'] }
+        ]
+      },
+      'infraestructura': {
+        sections: [
+          { title: 'Orquestación con Docker Compose', tag: 'Contenedores Aislados', summary: 'Empaquetado reproducible de los servicios de datos y APIs híbridas para desarrollo y despliegue.', details: ['Contenedores para PostgreSQL 16, pgAdmin, MongoDB 7 y Mongo Express', 'Contenedores independientes para la API FastAPI y el servidor GraphQL', 'Redes internas aisladas y volúmenes persistentes para datos'] },
+          { title: 'Seguridad Automatizada CI/CD', tag: 'GitHub Actions + Dependabot', summary: 'Auditoría continua de vulnerabilidades en dependencias de Node.js, Python y Docker.', details: ['Ejecución automática de npm audit y pip-audit en cada cambio y semanalmente', 'Pull requests automatizados de Dependabot para npm, pip y Dockerfiles', 'Control de versiones colaborativo en repositorio Git/GitHub'] },
+          { title: 'Despliegue en Servidor VPS', tag: 'Producción / Staging', summary: 'Arquitectura prevista para alojamiento en servidor privado virtual con comunicaciones cifradas.', details: ['Cifrado en tránsito mediante certificados TLS (HTTPS)', 'Gestión estricta de secretos y llaves AES/JWT mediante variables de entorno', 'Política de respaldos automatizados y cifrados de las bases de datos'] }
+        ]
+      },
+      'documentacion': {
+        sections: [
+          { title: 'Controles Criptográficos y OWASP', tag: 'Seguridad por Diseño', summary: 'Defensas implementadas para proteger credenciales, datos bancarios y sesiones de usuario.', details: ['Hash de contraseñas con PBKDF2-SHA256 y sal única', 'Cifrado de cuentas de cobro de artesanos con AES-256-GCM', 'Mitigación de CSRF, SQL Injection, XSS, rate limiting y cabeceras HTTP seguras'] },
+          { title: 'Matriz de Roles y Permisos', tag: 'RBAC Estricto', summary: 'Separación clara de capacidades entre compradores, talleres y equipo administrativo.', details: ['Cliente: catálogo, carrito, checkout sandbox, seguimiento, cancelación y verificación QR', 'Artesano: gestión de taller, piezas, pedidos, liquidaciones y datos de cobro', 'Administrador: verificación, moderación, logística consolidada, seguridad y reportes'] },
+          { title: 'Alcance v1.0 y Exclusiones Explícitas', tag: 'Transparencia Académica/Técnica', summary: 'Delimitación clara de lo implementado en la primera versión frente a etapas futuras.', details: ['Operación 100% en modo sandbox sin pasarela de pagos reales en producción', 'Sin aplicación móvil nativa, chat en tiempo real ni facturación CFDI automatizada', 'Evaluación integral mediante pruebas funcionales, pentest OWASP y usabilidad'] }
+        ]
+      }
+    };
+
+    const state = {
+      route: 'dashboard',
+      wfMode: 'compra',
+      wfStep: 0,
+      selectedCardIdx: 0,
+      simulating: false,
+      timer: null
+    };
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function navigate(routeId) {
+      stopSim();
+      state.route = NAV_ITEMS.some(i => i.id === routeId) ? routeId : 'dashboard';
+      state.wfStep = 0;
+      state.selectedCardIdx = 0;
+      if (window.location.hash !== `#/${state.route}`) {
+        history.replaceState(null, '', `#/${state.route}`);
+      }
+      toggleMobileSidebar(false);
+      renderAll();
+    }
+
+    function setWfMode(mode) {
+      stopSim();
+      state.wfMode = mode;
+      state.wfStep = 0;
+      renderAll();
+    }
+
+    function stepNext() {
+      const nodes = WORKFLOW_MODES[state.wfMode].nodes;
+      state.wfStep = (state.wfStep + 1) % nodes.length;
+      renderWorkflow();
+    }
+
+    function stepPrev() {
+      const nodes = WORKFLOW_MODES[state.wfMode].nodes;
+      state.wfStep = (state.wfStep - 1 + nodes.length) % nodes.length;
+      renderWorkflow();
+    }
+
+    function toggleSim() {
+      if (state.simulating) {
+        stopSim();
+      } else {
+        state.simulating = true;
+        const btn = document.getElementById('btn-sim');
+        btn.textContent = 'Detener';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-ink transition';
+        state.timer = setInterval(() => {
+          const nodes = WORKFLOW_MODES[state.wfMode].nodes;
+          state.wfStep = (state.wfStep + 1) % nodes.length;
+          renderWorkflow();
+        }, 2000);
+      }
+    }
+
+    function stopSim() {
+      state.simulating = false;
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+      const btn = document.getElementById('btn-sim');
+      if (btn) {
+        btn.textContent = 'Simular';
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-deep text-cream hover:opacity-95 transition';
+      }
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === state.route;
+        return `
+          <button
+            onclick="navigate('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+              active
+                ? 'bg-deep text-cream border border-gold/70 shadow-sm'
+                : 'text-cream/80 hover:bg-deep/50 hover:text-cream border border-transparent'
+            }"
+          >
+            <svg class="w-4 h-4 shrink-0 ${active ? 'text-gold' : 'text-cream/70'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              ${item.icon}
+            </svg>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSidebar();
+
+      const currentItem = NAV_ITEMS.find(i => i.id === state.route);
+      document.getElementById('view-title').textContent = currentItem.label;
+      document.getElementById('view-subtitle').textContent = currentItem.subtitle;
+
+      const wfControls = document.getElementById('workflow-controls');
+      const subnav = document.getElementById('subnav-bar');
+
+      if (state.route === 'workflow') {
+        wfControls.classList.remove('hidden');
+        wfControls.classList.add('flex');
+        subnav.classList.remove('hidden');
+        subnav.classList.add('flex');
+        subnav.innerHTML = Object.entries(WORKFLOW_MODES).map(([key, val]) => {
+          const active = state.wfMode === key;
+          return `
+            <button onclick="setWfMode('${key}')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+              active ? 'bg-deep text-cream' : 'bg-cream text-ink border border-border hover:border-forest'
+            }">${val.label}</button>
+          `;
+        }).join('');
+        renderWorkflow();
+      } else {
+        wfControls.classList.add('hidden');
+        wfControls.classList.remove('flex');
+        subnav.classList.add('hidden');
+        subnav.classList.remove('flex');
+
+        if (state.route === 'dashboard') {
+          renderDashboard();
+        } else {
+          renderArchitectureDetail(state.route);
+        }
+      }
+    }
+
+    function renderDashboard() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Métricas Clave de la Arquitectura -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-xl border border-border p-4">
+              <span class="text-xs font-semibold text-ink/60">Productos Integrados</span>
+              <div class="mt-1 text-2xl font-bold text-forest">4</div>
+              <span class="text-[11px] text-deep font-medium">Web, Artesano, Admin y API</span>
+            </div>
+            <div class="bg-white rounded-xl border border-border p-4">
+              <span class="text-xs font-semibold text-ink/60">Motores de Datos</span>
+              <div class="mt-1 text-2xl font-bold text-forest">3</div>
+              <span class="text-[11px] text-deep font-medium">MySQL 8, PostgreSQL 16, MongoDB 7</span>
+            </div>
+            <div class="bg-white rounded-xl border border-border p-4">
+              <span class="text-xs font-semibold text-ink/60">Esquema Principal MySQL</span>
+              <div class="mt-1 text-2xl font-bold text-forest">25 / 72 / 24</div>
+              <span class="text-[11px] text-deep font-medium">Tablas / Triggers / Vistas</span>
+            </div>
+            <div class="bg-white rounded-xl border border-border p-4">
+              <span class="text-xs font-semibold text-ink/60">Comisión Plataforma</span>
+              <div class="mt-1 text-2xl font-bold text-forest">8%</div>
+              <span class="text-[11px] text-deep font-medium">Modo Sandbox (Sin cargos reales)</span>
+            </div>
+          </div>
+
+          <!-- Mapa de los 4 Productos Principales (Interactivo: lleva a su vista) -->
+          <div>
+            <h2 class="text-sm font-bold text-forest uppercase tracking-wider mb-3">Productos Principales del Sistema</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div onclick="navigate('marketplace-web')" role="button" tabindex="0" class="bg-white rounded-xl border border-border hover:border-gold p-5 cursor-pointer transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded bg-forest text-cream text-xs font-semibold">Producto 01</span>
+                  <span class="text-xs font-mono text-deep">Node.js + Express + EJS</span>
+                </div>
+                <h3 class="text-base font-bold text-forest">Marketplace Web Público</h3>
+                <p class="mt-1 text-xs text-ink/80 leading-relaxed">Catálogo regional, fichas de piezas, perfiles de talleres, carrito, checkout sandbox, seguimiento y verificación de certificados QR.</p>
+              </div>
+
+              <div onclick="navigate('paneles')" role="button" tabindex="0" class="bg-white rounded-xl border border-border hover:border-gold p-5 cursor-pointer transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded bg-forest text-cream text-xs font-semibold">Producto 02</span>
+                  <span class="text-xs font-mono text-deep">AES-256-GCM + QR</span>
+                </div>
+                <h3 class="text-base font-bold text-forest">Panel del Artesano</h3>
+                <p class="mt-1 text-xs text-ink/80 leading-relaxed">Gestión del taller, publicación de piezas con QR automático, actualización de pedidos, liquidaciones quincenales y cobro cifrado.</p>
+              </div>
+
+              <div onclick="navigate('paneles')" role="button" tabindex="0" class="bg-white rounded-xl border border-border hover:border-gold p-5 cursor-pointer transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded bg-forest text-cream text-xs font-semibold">Producto 03</span>
+                  <span class="text-xs font-mono text-deep">RBAC + Acopio Xicotepec</span>
+                </div>
+                <h3 class="text-base font-bold text-forest">Panel Administrativo</h3>
+                <p class="mt-1 text-xs text-ink/80 leading-relaxed">Verificación de talleres, moderación de piezas, pagos sandbox, consolidación de guías por ruta, bitácora dual, usabilidad y CSV.</p>
+              </div>
+
+              <div onclick="navigate('backend-api')" role="button" tabindex="0" class="bg-white rounded-xl border border-border hover:border-gold p-5 cursor-pointer transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded bg-forest text-cream text-xs font-semibold">Producto 04</span>
+                  <span class="text-xs font-mono text-deep">FastAPI + GraphQL</span>
+                </div>
+                <h3 class="text-base font-bold text-forest">API Híbrida y GraphQL</h3>
+                <p class="mt-1 text-xs text-ink/80 leading-relaxed">Servicios REST con JWT sobre PostgreSQL 16 y MongoDB 7 con compensación ante fallos, más servicio GraphQL para reseñas.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flujo Técnico Simplificado -->
+          <div class="bg-white rounded-xl border border-border p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-forest uppercase tracking-wider">Topología de Comunicación</h2>
+              <button onclick="navigate('workflow')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-deep text-cream hover:opacity-95 transition">Abrir Workflow Interactivo</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3.5 rounded-lg bg-cream border border-border">
+                <div class="font-bold text-forest mb-1">1. Capa de Presentación y Web</div>
+                <p class="text-ink/80">Cliente, Artesano y Administrador operan sobre <strong>Express + EJS</strong> con sesiones en MySQL 8.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-cream border border-border">
+                <div class="font-bold text-forest mb-1">2. Capa de Servicios Híbridos</div>
+                <p class="text-ink/80"><strong>FastAPI (JWT)</strong> integra operaciones sobre PostgreSQL y MongoDB; <strong>Apollo GraphQL</strong> atiende reseñas.</p>
+              </div>
+              <div class="p-3.5 rounded-lg bg-cream border border-border">
+                <div class="font-bold text-forest mb-1">3. Contenedores y Despliegue</div>
+                <p class="text-ink/80"><strong>Docker Compose</strong> orquesta BD y APIs; <strong>GitHub Actions</strong> audita dependencias para despliegue en VPS con TLS.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorkflow() {
+      const main = document.getElementById('main-content');
+      const modeData = WORKFLOW_MODES[state.wfMode];
+      const nodes = modeData.nodes;
+      if (state.wfStep >= nodes.length) state.wfStep = 0;
+      const activeNode = nodes[state.wfStep];
+
+      main.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-10 gap-6 items-start">
+          <!-- Diagrama de Nodos con Conectores SVG (70%) -->
+          <div class="lg:col-span-7 bg-white rounded-xl border border-border p-4 sm:p-6 relative">
+            <div id="wf-wrapper" class="relative">
+              <svg id="wf-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+              <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${nodes.map((n, idx) => {
+                  const sel = idx === state.wfStep;
+                  return `
+                    <div
+                      id="wf-node-${idx}"
+                      onclick="selectWfStep(${idx})"
+                      role="button"
+                      tabindex="0"
+                      class="rounded-xl p-4 cursor-pointer transition ${
+                        sel
+                          ? 'border-2 border-gold bg-cream'
+                          : 'border border-border bg-white hover:border-deep'
+                      }"
+                    >
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded text-xs font-mono font-bold ${
+                          sel ? 'bg-gold text-ink' : 'bg-forest text-cream'
+                        }">${n.num}</span>
+                        <span class="text-[11px] font-medium text-ink/70 truncate">${n.role}</span>
+                      </div>
+                      <h3 class="text-sm font-bold text-forest">${n.title}</h3>
+                      <p class="mt-1 text-xs text-ink/80 line-clamp-2">${n.desc}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Inspector del Paso Seleccionado (30%) -->
+          <aside class="lg:col-span-3 bg-white rounded-xl border border-border p-5 sticky top-20 space-y-4">
+            <div class="border-b border-border pb-3">
+              <div class="flex items-center justify-between text-xs font-semibold text-deep mb-1">
+                <span>PASO ${activeNode.num} / ${String(nodes.length).padStart(2, '0')}</span>
+                <span>${activeNode.role}</span>
+              </div>
+              <h2 class="text-base font-bold text-forest">${activeNode.title}</h2>
+            </div>
+
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-ink/60 mb-1">Descripción</h3>
+              <p class="text-xs sm:text-sm text-ink leading-relaxed">${activeNode.desc}</p>
+            </div>
+
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-ink/60 mb-1">Stack / Mecanismo</h3>
+              <div class="text-xs font-mono text-forest bg-cream px-2.5 py-2 rounded-lg border border-border">${activeNode.tech}</div>
+            </div>
+
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-ink/60 mb-1">Flujo de Datos</h3>
+              <div class="text-xs text-ink bg-cream px-2.5 py-2 rounded-lg border border-border">${activeNode.io}</div>
+            </div>
+          </aside>
+        </div>
+      `;
+
+      requestAnimationFrame(() => drawWfConnectors(nodes.length));
+    }
+
+    function selectWfStep(idx) {
+      stopSim();
+      state.wfStep = idx;
+      renderWorkflow();
+    }
+
+    function drawWfConnectors(count) {
+      const svg = document.getElementById('wf-svg');
+      const wrapper = document.getElementById('wf-wrapper');
+      if (!svg || !wrapper || count <= 1) return;
+
+      const wRect = wrapper.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${wRect.width} ${wRect.height}`);
+
+      let markup = `
+        <defs>
+          <marker id="arr-base" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#C7CEC9" />
+          </marker>
+          <marker id="arr-gold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#C9A227" />
+          </marker>
+        </defs>
+      `;
+
+      for (let i = 0; i < count - 1; i++) {
+        const elA = document.getElementById(`wf-node-${i}`);
+        const elB = document.getElementById(`wf-node-${i + 1}`);
+        if (!elA || !elB) continue;
+
+        const rA = elA.getBoundingClientRect();
+        const rB = elB.getBoundingClientRect();
+
+        const cAX = rA.left - wRect.left + rA.width / 2;
+        const cAY = rA.top - wRect.top + rA.height / 2;
+        const cBX = rB.left - wRect.left + rB.width / 2;
+        const cBY = rB.top - wRect.top + rB.height / 2;
+
+        const active = (i === state.wfStep - 1) || (i === state.wfStep);
+        let d = '';
+        if (Math.abs(cBY - cAY) < 25) {
+          d = `M ${rA.right - wRect.left} ${cAY} L ${rB.left - wRect.left} ${cBY}`;
+        } else {
+          const sY = rA.bottom - wRect.top;
+          const eY = rB.top - wRect.top;
+          const mY = (sY + eY) / 2;
+          d = `M ${cAX} ${sY} C ${cAX} ${mY}, ${cBX} ${mY}, ${cBX} ${eY}`;
+        }
+
+        markup += `
+          <path
+            d="${d}"
+            fill="none"
+            stroke="${active ? '#C9A227' : '#D5DDD7'}"
+            stroke-width="${active ? '2.5' : '1.5'}"
+            marker-end="url(#${active ? 'arr-gold' : 'arr-base'})"
+            class="${active ? 'connector-active' : ''}"
+          />
+        `;
+      }
+      svg.innerHTML = markup;
+    }
+
+    function renderArchitectureDetail(routeId) {
+      const data = ARCHITECTURE_VIEWS[routeId];
+      if (!data) return;
+      if (state.selectedCardIdx >= data.sections.length) state.selectedCardIdx = 0;
+      const selected = data.sections[state.selectedCardIdx];
+
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-10 gap-6 items-start">
+          <!-- Lista de Componentes Interactivos (70%) -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${data.sections.map((sec, idx) => {
+              const active = idx === state.selectedCardIdx;
+              return `
+                <div
+                  onclick="selectArchCard(${idx})"
+                  role="button"
+                  tabindex="0"
+                  class="rounded-xl p-5 cursor-pointer transition ${
+                    active
+                      ? 'border-2 border-gold bg-cream'
+                      : 'border border-border bg-white hover:border-deep'
+                  }"
+                >
+                  <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold mb-2 ${
+                    active ? 'bg-gold text-ink' : 'bg-forest text-cream'
+                  }">${sec.tag}</span>
+                  <h3 class="text-sm sm:text-base font-bold text-forest">${sec.title}</h3>
+                  <p class="mt-1.5 text-xs text-ink/80 leading-relaxed">${sec.summary}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Inspector Técnico (30%) -->
+          <aside class="lg:col-span-3 bg-white rounded-xl border border-border p-5 sticky top-20 space-y-4">
+            <div class="border-b border-border pb-3">
+              <span class="text-xs font-mono font-semibold text-deep">${selected.tag}</span>
+              <h2 class="mt-1 text-base font-bold text-forest">${selected.title}</h2>
+            </div>
+
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-ink/60 mb-1">Función en el Sistema</h3>
+              <p class="text-xs sm:text-sm text-ink leading-relaxed">${selected.summary}</p>
+            </div>
+
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-ink/60 mb-1.5">Especificaciones Técnicas</h3>
+              <ul class="space-y-2 text-xs text-ink">
+                ${selected.details.map(d => `
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gold shrink-0"></span>
+                    <span>${d}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function selectArchCard(idx) {
+      state.selectedCardIdx = idx;
+      renderArchitectureDetail(state.route);
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.route === 'workflow') {
+        drawWfConnectors(WORKFLOW_MODES[state.wfMode].nodes.length);
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hashRoute = window.location.hash.replace('#/', '');
+      if (hashRoute && hashRoute !== state.route) {
+        navigate(hashRoute);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const initialRoute = window.location.hash.replace('#/', '') || 'dashboard';
+      navigate(initialRoute);
+    });
+  </script>
+</body>
+</html>
