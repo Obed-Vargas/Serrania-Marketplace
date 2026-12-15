@@ -477,7 +477,7 @@ El trabajo se organiza en etapas incrementales: **análisis y definición**, **d
 ### 🔄 Diagrama de Workflow
 El diagrama de Workflow representa el flujo de trabajo del proyecto, mostrando las etapas, actividades, responsables y procesos que intervienen en el desarrollo, así como la relación entre el marketplace, los paneles, la API y la base de datos.
 
-[Abrir diagrama de Workflow](https://obed-vargas.github.io/Serrania-Marketplace/documentacion/workflow/workflow-serrania-marketplace.html)
+[Ver archivo HTML del diagrama de Workflow en GitHub](https://github.com/Obed-Vargas/Serrania-Marketplace/blob/Obed/documentacion/workflow/workflow-serrania-marketplace.html)
 
 <a id="gantt"></a>
 
@@ -486,7 +486,7 @@ El diagrama de Gantt permite visualizar la planificación temporal del proyecto,
 
 Su objetivo es facilitar el seguimiento de las tareas y conocer el avance de las actividades establecidas para el desarrollo de Serranía Marketplace.
 
-[Abrir diagrama de Gantt](https://obed-vargas.github.io/Serrania-Marketplace/documentacion/DiagramaDeGantt/diagramaDeGantt.html)
+[Ver archivo HTML del diagrama de Gantt en GitHub](https://github.com/Obed-Vargas/Serrania-Marketplace/blob/Obed/documentacion/DiagramaDeGantt/diagramaDeGantt.html)
 
 [Volver al índice](#indice)
 
@@ -548,7 +548,7 @@ Esta sección reúne los recursos visuales que ayudan a comprender la experienci
 <a id="DiagramaGeneral"></a>
 
 ### 🗺️ Diagrama General Interactivo
-[Abrir diagrama general del proyecto](https://obed-vargas.github.io/Serrania-Marketplace/documentacion/workflow/workflow-serrania-marketplace.html)
+[Ver diagrama general del proyecto en GitHub](https://github.com/Obed-Vargas/Serrania-Marketplace/blob/Obed/documentacion/workflow/workflow-serrania-marketplace.html)
 
 <a id="sketches"></a>
 
@@ -599,6 +599,8 @@ Ideas iniciales de las siete páginas principales del marketplace.
 |---|---|---|---|
 | <img src="documentacion/diseñoFigma/prototipo/5.jpg" alt="Prototipo del carrito y pago" width="150"> | <img src="documentacion/diseñoFigma/prototipo/6.jpg" alt="Prototipo de inicio de sesión" width="150"> | <img src="documentacion/diseñoFigma/prototipo/7.jpg" alt="Prototipo del panel del artesano" width="150"> | |
 
+[Abrir diseño en Figma](https://www.figma.com/design/HH7XlNuee9bQJTBNHwUg6G/serrania?node-id=5-3&p=f&t=ugR2h2MPUBK4oy9s-0)
+
 [Volver al índice](#indice)
 
 ---
@@ -630,7 +632,7 @@ Cada bloque explica su significado, su relación con los demás elementos y su a
 
 El modelo contempla una posible estrategia de ingresos mediante una comisión por venta y convenios con aliados. Los precios, costos, alianzas y previsiones económicas son **hipótesis que deberán validarse** antes de considerarse resultados reales.
 
-[Abrir el Business Model Canvas interactivo](https://obed-vargas.github.io/Serrania-Marketplace/documentacion/ModelBusinesCanvas/ModelBusinesCanvas.html)
+[Ver archivo HTML del Business Model Canvas en GitHub](https://github.com/Obed-Vargas/Serrania-Marketplace/blob/Obed/documentacion/ModelBusinesCanvas/ModelBusinesCanvas.html)
 
 <a id="presupuesto-proyecto"></a>
 
