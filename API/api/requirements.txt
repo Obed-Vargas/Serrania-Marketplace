@@ -6,4 +6,4 @@ cryptography
 pymongo
 python-dotenv
 PyJWT
-Faker>=24.0.0
+Faker>=40.69.0
