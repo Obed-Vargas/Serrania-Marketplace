@@ -1,0 +1,54 @@
+<nav class="dash-nav" aria-label="Administración">
+  <div class="dash-nav__user">
+    <span class="avatar"><%= format.initials(user.firstName, user.lastName) %></span>
+    <div>
+      <strong><%= user.firstName %> <%= user.lastName %></strong>
+      <span>Administrador</span>
+    </div>
+  </div>
+  <a href="/admin" class="<%= active === 'dashboard' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M4 13h6v7H4zM14 4h6v16h-6z"/></svg>
+    Panel
+  </a>
+  <a href="/admin/usuarios" class="<%= active === 'usuarios' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/><path d="M16 8h5M18.5 5.5v5"/></svg>
+    Usuarios
+  </a>
+  <a href="/admin/productos" class="<%= active === 'productos' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7"/></svg>
+    Productos
+  </a>
+  <a href="/admin/pedidos" class="<%= active === 'pedidos' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+    Pedidos
+  </a>
+  <a href="/admin/pagos" class="<%= active === 'pagos' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/></svg>
+    Pagos
+  </a>
+  <a href="/admin/logistica" class="<%= active === 'logistica' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    Logística
+  </a>
+  <a href="/admin/liquidaciones" class="<%= active === 'liquidaciones' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M12 3v18M7 7h7a3 3 0 010 6H8a3 3 0 000 6h9"/></svg>
+    Liquidaciones
+  </a>
+  <a href="/admin/reportes" class="<%= active === 'reportes' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M12 16V7M16 16v-3"/></svg>
+    Reportes
+  </a>
+  <div class="dash-nav__sep"></div>
+  <a href="/admin/bitacora" class="<%= active === 'bitacora' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+    Bitácora
+  </a>
+  <a href="/admin/seguridad" class="<%= active === 'seguridad' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    Seguridad
+  </a>
+  <a href="/admin/usabilidad" class="<%= active === 'usabilidad' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+    Usabilidad
+  </a>
+</nav>

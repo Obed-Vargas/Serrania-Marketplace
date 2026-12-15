@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'pedidos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div><h1>Pedidos</h1><p><%= format.number(total) %> pedidos registrados. Cambia estados y confirma pagos.</p></div>
+      <a class="btn btn--ghost btn--sm" href="/admin/reportes/ventas.csv">Exportar CSV</a>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <form action="/admin/pedidos" method="get">
+          <input class="input" type="search" name="q" value="<%= filters.q %>" placeholder="Buscar por folio o comprador">
+          <select class="select" name="estado">
+            <option value="">Todos los estados</option>
+            <% ['Pendiente de pago', 'Pagado', 'En preparación', 'Enviado', 'Entregado', 'Cancelado', 'Devuelto'].forEach(function (status) { %>
+              <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option>
+            <% }); %>
+          </select>
+          <button class="btn btn--soft btn--sm" type="submit">Filtrar</button>
+          <a class="btn btn--ghost btn--sm" href="/admin/pedidos">Limpiar</a>
+        </form>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Pedido</th><th>Comprador</th><th>Fecha</th><th>Piezas</th><th>Total</th><th>Pago</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <% if (!orders.length) { %><tr><td colspan="8" class="muted">No hay pedidos con esos filtros.</td></tr><% } %>
+            <% orders.forEach(function (order) { %>
+              <tr>
+                <td class="cell-main"><a href="/pedido/<%= order.ID %>">#<%= order.ID %></a></td>
+                <td class="tiny"><%= order.buyer_name || order.buyer_email %></td>
+                <td class="tiny"><%= format.date(order.creation_date) %></td>
+                <td><%= order.items %></td>
+                <td><%= format.money(order.total) %></td>
+                <td><span class="status <%= format.statusClass(order.payment_status) %>"><%= order.payment_status || 'Sin pago' %></span></td>
+                <td><span class="status <%= format.statusClass(order.order_status) %>"><%= order.order_status %></span></td>
+                <td class="actions">
+                  <form action="/admin/pedidos/<%= order.ID %>/estado" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <select class="select" name="status" aria-label="Estado del pedido">
+                      <% ['Pendiente de pago', 'Pagado', 'En preparación', 'Enviado', 'Entregado'].forEach(function (status) { %>
+                        <option value="<%= status %>" <%= order.order_status === status ? 'selected' : '' %>><%= status %></option>
+                      <% }); %>
+                    </select>
+                    <button class="btn btn--ghost" type="submit">OK</button>
+                  </form>
+                  <% if (order.payment_status !== 'Pagado' && order.order_status !== 'Cancelado') { %>
+                    <form action="/admin/pedidos/<%= order.ID %>/pago" method="post" class="inline-form" data-confirm="¿Confirmar el pago de este pedido?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn btn--soft" type="submit">Confirmar pago</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span>Página <%= pagination.page %> de <%= pagination.pages %></span>
+        <div style="display:flex;gap:.5rem">
+          <% if (pagination.page > 1) { %><a class="btn btn--ghost btn--sm" href="/admin/pedidos?page=<%= pagination.page - 1 %>&q=<%= encodeURIComponent(filters.q) %>&estado=<%= encodeURIComponent(filters.status) %>">Anterior</a><% } %>
+          <% if (pagination.page < pagination.pages) { %><a class="btn btn--ghost btn--sm" href="/admin/pedidos?page=<%= pagination.page + 1 %>&q=<%= encodeURIComponent(filters.q) %>&estado=<%= encodeURIComponent(filters.status) %>">Siguiente</a><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

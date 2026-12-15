@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+
+<div class="shell page-head">
+  <nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><span aria-current="page">Artesanos</span></nav>
+  <h1>Los talleres de la sierra</h1>
+  <p class="lede">Familias que preservan técnicas de generaciones. Compra directo y conoce su historia.</p>
+</div>
+
+<section class="section section--tight" style="padding-top:0">
+  <div class="shell">
+    <% if (!artisans.length) { %>
+      <div class="empty-state">
+        <h2>Aún no hay talleres registrados</h2>
+        <p>Estamos invitando a los artesanos de la región a sumarse a la plataforma.</p>
+        <a class="btn btn--primary" href="/registro?rol=Artesano" style="margin-top:1rem">Registrar mi taller</a>
+      </div>
+    <% } else { %>
+      <div class="artisan-grid">
+        <% artisans.forEach(function (artisan) { %>
+          <article class="artisan-card" data-reveal>
+            <div class="artisan-card__cover">
+              <img src="<%= artisan.cover_image || '/img/products/placeholder.svg' %>" alt="Piezas de <%= artisan.workshop_name %>" loading="lazy">
+              <img class="artisan-card__avatar" src="<%= artisan.profile_photo_url || '/img/artisans/a1.svg' %>" alt="" loading="lazy">
+            </div>
+            <div class="artisan-card__body">
+              <h3><a href="/artesano/<%= artisan.ID %>"><%= artisan.workshop_name %></a></h3>
+              <p class="artisan-card__region">
+                <%= artisan.region_name %>
+                <% if (artisan.verified) { %> · <span class="badge badge--ok">Verificado</span><% } %>
+              </p>
+              <p><%= format.truncate(artisan.biography || 'Taller artesanal de la Sierra Norte de Puebla.', 110) %></p>
+              <div class="artisan-card__foot">
+                <span class="tiny muted"><%= artisan.total_products %> pieza<%= artisan.total_products === 1 ? '' : 's' %> publicadas</span>
+                <a class="link-arrow" href="/artesano/<%= artisan.ID %>">Visitar</a>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

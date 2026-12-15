@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'seguridad' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Seguridad y accesos</h1>
+        <p>Monitoreo de autenticación, bloqueo por fuerza bruta y controles activos.</p>
+      </div>
+      <span class="badge badge--ok">Controles activos</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Intentos (24 h)</div>
+        <div class="kpi__value"><%= summary ? (summary.total || 0) : 0 %></div>
+        <div class="kpi__note"><%= summary ? (summary.success || 0) : 0 %> exitosos</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Fallidos (24 h)</div>
+        <div class="kpi__value" style="color:var(--danger)"><%= summary ? (summary.failed || 0) : 0 %></div>
+        <div class="kpi__note">Umbral de bloqueo: 5 intentos</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Bloqueo temporal</div>
+        <div class="kpi__value" style="font-size:1.2rem">15 min</div>
+        <div class="kpi__note">Por cuenta o IP</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Hash de contraseña</div>
+        <div class="kpi__value" style="font-size:1.05rem">PBKDF2</div>
+        <div class="kpi__note">SHA-256 · 210,000 iteraciones</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start;margin-bottom:1.2rem" class="profile-grid">
+      <div class="panel">
+        <div class="panel__head"><h2>IP con más fallos (24 h)</h2></div>
+        <div class="panel__body" style="display:grid;gap:.6rem">
+          <% if (!failedByIp.length) { %><p class="tiny muted" style="margin:0">Sin fallos recientes.</p><% } %>
+          <% failedByIp.forEach(function (row) { %>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.82rem">
+              <code><%= row.ip_address %></code>
+              <span class="badge <%= row.failures >= 5 ? 'badge--bad' : 'badge--warn' %>"><%= row.failures %> fallos</span>
+              <span class="tiny muted"><%= format.datetime(row.last_attempt) %></span>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h2>Controles aplicados</h2></div>
+        <div class="panel__body">
+          <table class="spec-table">
+            <tbody>
+              <tr><th>Contraseñas</th><td>PBKDF2-HMAC-SHA256 + sal única, migración automática</td></tr>
+              <tr><th>Sesiones</th><td>Cookie HttpOnly, SameSite=Lax, store MySQL</td></tr>
+              <tr><th>CSRF</th><td>Token por sesión en todos los formularios</td></tr>
+              <tr><th>Cabeceras</th><td>Helmet + CSP + HSTS en producción</td></tr>
+              <tr><th>Fuerza bruta</th><td>5 fallos → bloqueo 15 min por cuenta/IP</td></tr>
+              <tr><th>Rate limit</th><td>600 req/15 min general · 30 en auth</td></tr>
+              <tr><th>Datos sensibles</th><td>AES-256-GCM para cuentas de cobro</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar" style="justify-content:space-between">
+        <h2 style="font-size:1rem;margin:0">Últimos intentos de acceso</h2>
+        <span class="tiny muted">Registrados en tb_login_attempts</span>
+      </div>
+      <div class="table-scroll" style="max-height:520px">
+        <table class="data">
+          <thead><tr><th>Correo</th><th>IP</th><th>Resultado</th><th>Fecha</th></tr></thead>
+          <tbody>
+            <% if (!attempts.length) { %><tr><td colspan="4" class="muted">Sin intentos registrados.</td></tr><% } %>
+            <% attempts.forEach(function (attempt) { %>
+              <tr>
+                <td class="tiny"><%= attempt.email %></td>
+                <td class="tiny"><code><%= attempt.ip_address %></code></td>
+                <td><span class="status <%= attempt.success ? 'ok' : 'bad' %>"><%= attempt.success ? 'Exitoso' : 'Fallido' %></span></td>
+                <td class="tiny"><%= format.datetime(attempt.attempted_at) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

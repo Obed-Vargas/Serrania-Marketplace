@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/account-nav', { active: 'perfil' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Perfil y seguridad</h1>
+        <p>Actualiza tus datos personales y la contraseña de tu cuenta.</p>
+      </div>
+    </div>
+
+    <% if (errors && errors.length) { %>
+      <div class="flash flash--error" role="alert"><span class="flash__icon">!</span><p><%= errors.join(' ') %></p></div>
+    <% } %>
+
+    <div style="display:grid;grid-template-columns:1.3fr .9fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <form class="panel" action="/mi-cuenta/perfil" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="panel__head"><h2>Datos personales</h2><span class="badge badge--forest">Rol: <%= user.role %></span></div>
+        <div class="panel__body">
+          <div class="form-row">
+            <div class="field">
+              <label for="firstName">Nombre</label>
+              <input class="input" id="firstName" name="firstName" value="<%= profile.first_name || '' %>" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="lastName">Primer apellido</label>
+              <input class="input" id="lastName" name="lastName" value="<%= profile.last_name || '' %>" maxlength="80" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="secondLastName">Segundo apellido</label>
+              <input class="input" id="secondLastName" name="secondLastName" value="<%= profile.second_last_name || '' %>" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="phone">Teléfono</label>
+              <input class="input" id="phone" name="phone" value="<%= profile.phone || '' %>" maxlength="20">
+            </div>
+          </div>
+          <div class="field">
+            <label>Correo electrónico</label>
+            <input class="input" value="<%= profile.email %>" disabled>
+            <span class="hint">El correo no se puede cambiar desde aquí; contacta a soporte si lo necesitas.</span>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="prefersLargeText" <%= profile.prefers_large_text ? 'checked' : '' %>>
+            Prefiero texto más grande (accesibilidad)
+          </label>
+          <button class="btn btn--primary" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+
+      <div>
+        <form class="panel" action="/mi-cuenta/password" method="post" style="margin-bottom:1.1rem">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="panel__head"><h2>Cambiar contraseña</h2></div>
+          <div class="panel__body">
+            <div class="field">
+              <label for="currentPassword">Contraseña actual</label>
+              <input class="input" id="currentPassword" type="password" name="currentPassword" autocomplete="current-password" data-password-toggle required>
+            </div>
+            <div class="field">
+              <label for="newPassword">Nueva contraseña</label>
+              <input class="input" id="newPassword" type="password" name="newPassword" data-strength autocomplete="new-password" data-password-toggle minlength="10" required>
+              <span class="hint">Mayúscula, minúscula, número y símbolo. <span id="password-strength"></span></span>
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirmar nueva contraseña</label>
+              <input class="input" id="confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" data-password-toggle required>
+            </div>
+            <button class="btn btn--primary btn--block" type="submit">Actualizar contraseña</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <div class="panel__head"><h2>Seguridad de la cuenta</h2></div>
+          <div class="panel__body">
+            <table class="spec-table">
+              <tbody>
+                <tr><th>Último acceso</th><td><%= format.datetime(profile.last_login) %></td></tr>
+                <tr><th>Hash</th><td>PBKDF2-SHA256 · 210k iteraciones</td></tr>
+                <tr><th>Sesión</th><td>Cookie HttpOnly + SameSite</td></tr>
+                <tr><th>Protección</th><td>CSRF y bloqueo por intentos</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

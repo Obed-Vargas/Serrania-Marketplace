@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serranía Marketplace — Business Model Canvas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            cream: '#FBFAF7',
+            forest: '#0F3D2E',
+            deep: '#14532D',
+            gold: '#C9A227',
+            ink: '#14231C',
+            muted: '#4A5951',
+            border: '#E2E6E1'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FBFAF7;
+      color: #14231C;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream text-ink antialiased">
+
+  <!-- Cabecera Minimalista -->
+  <header class="bg-white border-b border-border sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-lg sm:text-xl font-bold text-forest tracking-tight">Business Model Canvas — Serranía Marketplace</h1>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-cream text-forest border border-gold">9 Bloques</span>
+        </div>
+        <p class="text-xs text-muted mt-0.5">Comercio justo artesanal · Sierra Norte de Puebla · Haz clic en cualquier bloque para inspeccionar su relación y aplicación</p>
+      </div>
+
+      <!-- Controles funcionales -->
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button type="button" onclick="filterFocus('all')" id="focus-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-deep text-cream transition">Todos</button>
+        <button type="button" onclick="filterFocus('valor')" id="focus-valor" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-cream text-ink border border-border hover:border-forest transition">Mercado y Valor</button>
+        <button type="button" onclick="filterFocus('operacion')" id="focus-operacion" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-cream text-ink border border-border hover:border-forest transition">Operación y Finanzas</button>
+        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-forest border border-border hover:border-forest transition">Imprimir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- LIENZO EN LISTA ORDENADA DEL 01 AL 09 -->
+    <section class="grid grid-cols-1 gap-3.5">
+
+      <!-- 01. SEGMENTOS DE CLIENTES -->
+      <div
+        onclick="selectBlock('segmentos')"
+        data-block="segmentos"
+        data-group="valor"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">01 · SEGMENTOS DE CLIENTES</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Públicos objetivos</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Talleres artesanales</strong> y familias productoras de la Sierra Norte de Puebla.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Compradores nacionales</strong> que valoran piezas auténticas y origen verificado.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Comunidades y centros de acopio</strong> locales.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Aliados institucionales</strong> (cultura, turismo y universidades).</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 02. PROPUESTA DE VALOR -->
+      <div
+        onclick="selectBlock('propuesta')"
+        data-block="propuesta"
+        data-group="valor"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">02 · PROPUESTA DE VALOR</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Comercio justo y origen real</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Compra directa al taller</strong> sin intermediarios opacos.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Precio justo y comisión clara</strong> (8% por defecto, 92% neto).</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Certificado QR verificable</strong> con técnica y relato cultural.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Logística consolidada</strong> por ruta para reducir costos y CO₂.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Seguridad y trazabilidad</strong> con cifrado AES-256-GCM y bitácora.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 03. CANALES -->
+      <div
+        onclick="selectBlock('canales')"
+        data-block="canales"
+        data-group="valor"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">03 · CANALES</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Contacto y entrega</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Marketplace web público y paneles de gestión.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Códigos QR impresos en cada certificado de pieza.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Ferias artesanales, redes sociales e instituciones.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Centros de acopio (Xicotepec) y paquetería nacional.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 04. RELACIONES CON CLIENTES -->
+      <div
+        onclick="selectBlock('relaciones')"
+        data-block="relaciones"
+        data-group="valor"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">04 · RELACIONES CON CLIENTES</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Vínculo y confianza</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Autoservicio claro en catálogo, carrito y seguimiento.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Acompañamiento cercano a talleres en su digitalización.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Narrativa cultural del taller y certificados QR.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Reseñas verificadas sobre piezas adquiridas.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 05. FUENTES DE INGRESOS -->
+      <div
+        onclick="selectBlock('ingresos')"
+        data-block="ingresos"
+        data-group="valor"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">05 · FUENTES DE INGRESOS</span>
+            <span class="text-[10px] font-mono text-gold font-semibold">Hipótesis a validar</span>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Sostenibilidad económica</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Comisión transparente por venta:</strong> 8% configurable por línea de pedido.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Servicios de certificación QR</strong> y trazabilidad de origen.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Convenios o licencias</strong> con aliados culturales y turísticos.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span><strong>Nota v1.0:</strong> Pagos operan en modo sandbox sin cargos reales.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 06. RECURSOS CLAVE -->
+      <div
+        onclick="selectBlock('recursos')"
+        data-block="recursos"
+        data-group="operacion"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">06 · RECURSOS CLAVE</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Activos esenciales</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Plataforma Web (Express/EJS) + API Híbrida (FastAPI/GraphQL).</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Bases de datos (MySQL 8, PostgreSQL 16, MongoDB 7).</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Red de talleres verificados e identidad de marca.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Equipo técnico de 7 integrantes y procesos logísticos.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 07. ACTIVIDADES CLAVE -->
+      <div
+        onclick="selectBlock('actividades')"
+        data-block="actividades"
+        data-group="operacion"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">07 · ACTIVIDADES CLAVE</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Operación esencial</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Desarrollo y mantenimiento web/API híbrida.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Verificación de talleres y curaduría de catálogo.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Consolidación logística de guías por ruta.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-deep shrink-0"></span><span>Soporte, difusión y evaluación de usabilidad.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 08. SOCIOS CLAVE -->
+      <div
+        onclick="selectBlock('socios')"
+        data-block="socios"
+        data-group="operacion"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">08 · SOCIOS CLAVE</span>
+            <svg class="w-4 h-4 text-forest shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Red de aliados</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span>Talleres familiares y colectivos de la Sierra Norte.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span>Centros de acopio regionales (ej. Xicotepec).</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span>Paqueterías y operadores logísticos.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-gold shrink-0"></span><span>Pasarela de pagos (sandbox en v1) e instituciones.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 09. ESTRUCTURA DE COSTOS -->
+      <div
+        onclick="selectBlock('costos')"
+        data-block="costos"
+        data-group="operacion"
+        role="button"
+        tabindex="0"
+        class="bmc-card rounded-2xl border border-border bg-white p-4 sm:p-5 cursor-pointer transition flex flex-col justify-between"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-mono font-bold text-deep">09 · ESTRUCTURA DE COSTOS</span>
+            <span class="text-[10px] font-mono text-muted">Egresos operativos</span>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-forest mb-2">Principales costos del proyecto</h2>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-muted">
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-forest shrink-0"></span><span>Desarrollo, seguridad informática y mantenimiento.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-forest shrink-0"></span><span>Infraestructura VPS, dominio, TLS y respaldos cifrados.</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-forest shrink-0"></span><span>Comisiones de pasarela de pagos (post-sandbox).</span></li>
+            <li class="flex items-start gap-1.5"><span class="mt-1.5 w-1 h-1 rounded-full bg-forest shrink-0"></span><span>Operación logística, acopio, soporte y difusión.</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- INSPECTOR INTERACTIVO DEL BLOQUE SELECCIONADO (Significado, Relación y Aplicación) -->
+    <section id="bmc-inspector" class="bg-white border border-border rounded-2xl p-5 sm:p-6">
+      <!-- Renderizado dinámico -->
+    </section>
+
+  </main>
+
+  <script>
+    const BMC_DATA = {
+      segmentos: {
+        num: '01',
+        title: 'Segmentos de Clientes',
+        meaning: 'Define las personas, comunidades y organizaciones a las que Serranía Marketplace busca servir y generar valor económico y cultural.',
+        relation: 'Es el punto de partida del modelo: cada segmento (talleres productores y compradores nacionales) determina el diseño de los canales, el tipo de relación y la propuesta de valor.',
+        application: 'Conecta directamente a talleres artesanales familiares de la Sierra Norte de Puebla con compradores de todo México, apoyándose en centros de acopio comunitarios e instituciones culturales o universitarias como aliados.'
+      },
+      propuesta: {
+        num: '02',
+        title: 'Propuesta de Valor',
+        meaning: 'Describe el conjunto de beneficios diferenciales que resuelven las problemáticas de intermediación, desconfianza y altos costos logísticos.',
+        relation: 'Articula todo el lienzo: conecta las capacidades técnicas (QR, AES-256-GCM, consolidación de rutas) con las necesidades reales de compradores y artesanos.',
+        application: 'Compra directa al taller sin intermediarios opacos, comisión transparente del 8% (92% neto para el artesano), certificado de autenticidad con QR, relato cultural y logística consolidada.'
+      },
+      canales: {
+        num: '03',
+        title: 'Canales',
+        meaning: 'Establece los medios físicos y digitales a través de los cuales se comunica, comercializa y entrega cada pieza artesanal.',
+        relation: 'Une la propuesta de valor con los segmentos de clientes desde el descubrimiento en catálogo hasta la entrega física del paquete.',
+        application: 'Marketplace web público (Express + EJS), paneles de gestión, certificados impresos con QR, redes sociales, ferias artesanales y red logística apoyada en centros de acopio como Xicotepec.'
+      },
+      relaciones: {
+        num: '04',
+        title: 'Relaciones con Clientes',
+        meaning: 'Define el tipo de vínculo y acompañamiento que la plataforma construye tanto con compradores como con maestros artesanos.',
+        relation: 'Fortalece la retención y la confianza, reduciendo la brecha digital de los talleres y garantizando transparencia al comprador.',
+        application: 'Autoservicio intuitivo para compras y rastreo, acompañamiento cercano a talleres en su digitalización, narrativas culturales verificadas y sistema de reseñas mediante GraphQL.'
+      },
+      ingresos: {
+        num: '05',
+        title: 'Fuentes de Ingresos',
+        meaning: 'Explica cómo el modelo captura valor económico de manera ética y sostenible sin afectar el ingreso justo del artesano.',
+        relation: 'Depende directamente del volumen de transacciones del marketplace y debe cubrir la estructura de costos tecnológicos y operativos.',
+        application: 'Comisión transparente del 8% configurable por línea de pedido (desglosando bruto, comisión y neto), servicios de certificación QR y posibles convenios institucionales. En v1.0 opera en modo sandbox.'
+      },
+      recursos: {
+        num: '06',
+        title: 'Recursos Clave',
+        meaning: 'Reúne los activos tecnológicos, humanos y comunitarios indispensables para que la plataforma opere con seguridad.',
+        relation: 'Permite ejecutar las actividades clave y materializar la propuesta de valor con trazabilidad y protección de datos.',
+        application: 'Plataforma web Node.js/Express, API híbrida FastAPI + GraphQL, bases MySQL 8, PostgreSQL 16 y MongoDB 7, identidad visual propia, red de talleres verificados y equipo de 7 integrantes.'
+      },
+      actividades: {
+        num: '07',
+        title: 'Actividades Clave',
+        meaning: 'Son los procesos operativos y técnicos críticos que el equipo debe realizar continuamente para mantener el ecosistema activo.',
+        relation: 'Transforma los recursos clave en resultados tangibles para los segmentos de clientes y optimiza los costos de envío.',
+        application: 'Desarrollo y mantenimiento web/API, verificación de talleres, curaduría de catálogo, consolidación logística de guías por ruta, soporte técnico y pruebas de usabilidad y seguridad.'
+      },
+      socios: {
+        num: '08',
+        title: 'Socios Clave',
+        meaning: 'Identifica la red de actores externos y comunitarios que hacen viable la operación regional y nacional.',
+        relation: 'Reduce riesgos operativos, aporta legitimidad cultural y permite consolidar envíos desde zonas de alta dispersión geográfica.',
+        application: 'Talleres familiares y colectivos de la Sierra Norte de Puebla, centros de acopio regionales (Xicotepec), operadores de paquetería, pasarela de pagos (sandbox en v1) e instituciones culturales.'
+      },
+      costos: {
+        num: '09',
+        title: 'Estructura de Costos',
+        meaning: 'Agrupa los principales egresos necesarios para desarrollar, alojar, asegurar y operar Serranía Marketplace.',
+        relation: 'Se deriva directamente de los recursos clave, actividades clave y alianzas requeridas para sostener la plataforma.',
+        application: 'Desarrollo y auditoría de seguridad, servidor VPS con TLS y respaldos cifrados, comisiones bancarias (post-sandbox), operación de centros de acopio, logística y soporte.'
+      }
+    };
+
+    let activeBlockId = 'segmentos';
+
+    function selectBlock(blockId) {
+      if (!BMC_DATA[blockId]) return;
+      activeBlockId = blockId;
+
+      document.querySelectorAll('.bmc-card').forEach(card => {
+        const isCurrent = card.getAttribute('data-block') === blockId;
+        card.classList.toggle('ring-2', isCurrent);
+        card.classList.toggle('ring-gold', isCurrent);
+        card.classList.toggle('bg-cream', isCurrent);
+        card.classList.toggle('bg-white', !isCurrent);
+      });
+
+      renderInspector();
+    }
+
+    function filterFocus(group) {
+      ['all', 'valor', 'operacion'].forEach(g => {
+        const btn = document.getElementById(`focus-${g}`);
+        btn.className = g === group
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-deep text-cream transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-cream text-ink border border-border hover:border-forest transition';
+      });
+
+      document.querySelectorAll('.bmc-card').forEach(card => {
+        const cardGroup = card.getAttribute('data-group');
+        const dimmed = group !== 'all' && cardGroup !== group;
+        card.classList.toggle('opacity-40', dimmed);
+      });
+    }
+
+    function renderInspector() {
+      const data = BMC_DATA[activeBlockId];
+      const container = document.getElementById('bmc-inspector');
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-forest text-cream">${data.num}</span>
+            <h3 class="text-base sm:text-lg font-bold text-forest">${data.title}</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5 no-print">
+            ${Object.entries(BMC_DATA).map(([key, item]) => `
+              <button
+                type="button"
+                onclick="selectBlock('${key}')"
+                class="w-7 h-7 rounded-lg font-mono text-[11px] font-bold transition ${
+                  key === activeBlockId
+                    ? 'bg-gold text-ink'
+                    : 'bg-cream text-muted border border-border hover:border-forest'
+                }"
+                title="${item.title}"
+              >${item.num}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+          <div class="p-4 rounded-xl bg-cream/70 border border-border">
+            <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-deep mb-1.5">1. Significado del Bloque</span>
+            <p class="text-xs text-ink leading-relaxed">${data.meaning}</p>
+          </div>
+          <div class="p-4 rounded-xl bg-cream/70 border border-border">
+            <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-deep mb-1.5">2. Relación con el Modelo</span>
+            <p class="text-xs text-ink leading-relaxed">${data.relation}</p>
+          </div>
+          <div class="p-4 rounded-xl bg-cream/70 border border-gold/60">
+            <span class="block text-[10px] font-mono font-bold uppercase tracking-wider text-forest mb-1.5">3. Aplicación en Serranía</span>
+            <p class="text-xs text-ink leading-relaxed">${data.application}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => selectBlock('segmentos'));
+  </script>
+</body>
+</html>

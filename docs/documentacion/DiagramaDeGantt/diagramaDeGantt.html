@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serranía Marketplace — Diagrama de Gantt (Sep – Dic)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            cream: '#FBFAF7',
+            forest: '#0F3D2E',
+            deep: '#14532D',
+            gold: '#C9A227',
+            ink: '#14231C',
+            muted: '#4A5951',
+            border: '#E2E6E1'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FBFAF7;
+      color: #14231C;
+    }
+    /* Fotos de los integrantes del equipo */
+    .member-photo-slot {
+      position: relative;
+      overflow: hidden;
+      background-color: #FBFAF7;
+      border: 1.5px dashed #C9A227;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .member-photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: relative;
+      z-index: 2;
+    }
+    input[type="range"] {
+      accent-color: #14532D;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream text-ink antialiased">
+
+  <!-- Cabecera Minimalista -->
+  <header class="bg-white border-b border-border sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold text-forest tracking-tight">Serranía Marketplace — Diagrama de Gantt</h1>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-cream text-forest border border-gold">SEP – DIC</span>
+        </div>
+        <p class="text-xs text-muted">Planificación de 4 meses · Artesanías y Comercio Justo · Sierra Norte de Puebla</p>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <div class="flex items-center gap-2 bg-cream px-3 py-1.5 rounded-xl border border-border">
+          <span class="text-muted">Avance total:</span>
+          <span id="kpi-total-progress" class="font-mono font-bold text-forest">0%</span>
+        </div>
+        <button type="button" onclick="resetGantt()" class="px-3 py-1.5 rounded-xl border border-border bg-white hover:border-forest text-muted hover:text-forest font-medium transition">
+          Restaurar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Sección de Integrantes (Fotos y datos del equipo) -->
+    <section class="bg-white border border-border rounded-2xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-forest">Equipo del Proyecto (Filtrar por responsable)</span>
+        <button id="btn-all-members" onclick="setMemberFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-deep text-cream transition">
+          Todos
+        </button>
+      </div>
+
+      <!-- Fotos de los 7 integrantes del equipo -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">
+
+        <!-- INTEGRANTE 1 -->
+        <button type="button" onclick="setMemberFilter('M1')" data-member-card="M1" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M1" title="Obed Vargas Luna">
+            <img src="fotosIntegrantes/Obed.jpeg" alt="Obed Vargas Luna">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Obed Vargas Luna">Obed Vargas Luna</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240145 · Líder</span>
+          </div>
+        </button>
+
+        <!-- INTEGRANTE 2 -->
+        <button type="button" onclick="setMemberFilter('M2')" data-member-card="M2" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M2" title="Osmar Gael Ortega Lucas">
+            <img src="fotosIntegrantes/Osmar.jpeg" alt="Osmar Gael Ortega Lucas">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Osmar Gael Ortega Lucas">Osmar Gael Ortega Lucas</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240036 · Sublíder</span>
+          </div>
+        </button>
+
+        <!-- INTEGRANTE 3 -->
+        <button type="button" onclick="setMemberFilter('M3')" data-member-card="M3" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M3" title="Víctor Dorian Barrios Franco">
+            <img src="fotosIntegrantes/Dorian.jpeg" alt="Víctor Dorian Barrios Franco">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Víctor Dorian Barrios Franco">Víctor Dorian Barrios Franco</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240065 · Web</span>
+          </div>
+        </button>
+
+        <!-- INTEGRANTE 4 -->
+        <button type="button" onclick="setMemberFilter('M4')" data-member-card="M4" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M4" title="Jorge Eloy González López">
+            <img src="fotosIntegrantes/Jorge.jpeg" alt="Jorge Eloy González López">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Jorge Eloy González López">Jorge Eloy González López</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240456 · Paneles</span>
+          </div>
+        </button>
+
+        <!-- INTEGRANTE 5 -->
+        <button type="button" onclick="setMemberFilter('M5')" data-member-card="M5" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M5" title="Yaneth Garrido Hernández">
+            <img src="fotosIntegrantes/Yaneth.jpeg" alt="Yaneth Garrido Hernández">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Yaneth Garrido Hernández">Yaneth Garrido Hernández</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240629 · Datos</span>
+          </div>
+        </button>
+
+        <!-- INTEGRANTE 6 -->
+        <button type="button" onclick="setMemberFilter('M6')" data-member-card="M6" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M6" title="Luis Ángel Hernández Hernández">
+            <img src="fotosIntegrantes/Luis.jpeg" alt="Luis Ángel Hernández Hernández">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Luis Ángel Hernández Hernández">Luis Ángel Hernández Hernández</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240492 · API</span>
+          </div>
+        </button>
+
+        <!-- INTEGRANTE 7 -->
+        <button type="button" onclick="setMemberFilter('M7')" data-member-card="M7" class="flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition">
+          <div class="member-photo-slot w-10 h-10 rounded-full" data-member="M7" title="Jessica Cruz Barona">
+            <img src="fotosIntegrantes/Jessica.jpeg" alt="Jessica Cruz Barona">
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="block text-xs font-bold text-forest whitespace-normal break-words leading-tight" title="Jessica Cruz Barona">Jessica Cruz Barona</span>
+            <span class="block text-[10px] text-muted whitespace-normal break-words leading-tight">240491 · Seguridad</span>
+          </div>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Contenedor Principal Compacto: Diagrama Gantt (SEP-DIC) + Inspector -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- DIAGRAMA DE GANTT COMPACTO (Sin scroll horizontal, 4 columnas SEP-OCT-NOV-DIC) -->
+      <section class="lg:col-span-8 bg-white border border-border rounded-2xl p-4 sm:p-6">
+        <!-- Encabezado de Columnas: FASE | SEP | OCT | NOV | DIC -->
+        <div class="grid grid-cols-12 items-center pb-3 border-b border-border text-[11px] font-bold uppercase tracking-wider text-muted">
+          <div class="col-span-5 sm:col-span-4 pr-3 text-forest">FASE</div>
+          <div class="col-span-7 sm:col-span-8 grid grid-cols-4">
+            <span>SEP</span>
+            <span>OCT</span>
+            <span>NOV</span>
+            <span>DIC</span>
+          </div>
+        </div>
+
+        <!-- Filas del Gantt (Barras delgadas estilo cápsula) -->
+        <div id="gantt-rows" class="divide-y divide-border/50">
+          <!-- Renderizado dinámico -->
+        </div>
+
+        <!-- Leyenda sutil -->
+        <div class="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-2 rounded-full bg-forest inline-block"></span> Análisis / Arquitectura</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-2 rounded-full bg-deep inline-block"></span> Desarrollo Web y BD</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-2 rounded-full bg-gold inline-block"></span> API Híbrida y Seguridad</span>
+          </div>
+          <span>Selecciona una fila para ver detalle</span>
+        </div>
+      </section>
+
+      <!-- PANEL INSPECTOR DE FASE SELECCIONADA -->
+      <aside id="phase-inspector" class="lg:col-span-4 bg-white border border-border rounded-2xl p-5 sticky top-20 space-y-4">
+        <!-- Renderizado dinámico -->
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    const TEAM = {
+      M1: { id: 'M1', name: 'Obed Vargas Luna', role: 'Líder de equipo', enrollment: '240145', initials: 'OV' },
+      M2: { id: 'M2', name: 'Osmar Gael Ortega Lucas', role: 'Sublíder', enrollment: '240036', initials: 'OO' },
+      M3: { id: 'M3', name: 'Víctor Dorian Barrios Franco', role: 'Marketplace Web', enrollment: '240065', initials: 'VB' },
+      M4: { id: 'M4', name: 'Jorge Eloy González López', role: 'Paneles & Logística', enrollment: '240456', initials: 'JG' },
+      M5: { id: 'M5', name: 'Yaneth Garrido Hernández', role: 'Bases de Datos', enrollment: '240629', initials: 'YG' },
+      M6: { id: 'M6', name: 'Luis Ángel Hernández Hernández', role: 'API Híbrida & Docker', enrollment: '240492', initials: 'LH' },
+      M7: { id: 'M7', name: 'Jessica Cruz Barona', role: 'Seguridad & QA', enrollment: '240491', initials: 'JC' }
+    };
+
+    // Escala continua de 0% a 100% representando los 4 meses:
+    // SEP: 0–25% | OCT: 25–50% | NOV: 50–75% | DIC: 75–100%
+    const INITIAL_ROWS = [
+      {
+        id: 'analisis',
+        title: 'Análisis del proyecto',
+        memberId: 'M1',
+        startPct: 1,
+        widthPct: 14,
+        progress: 100,
+        tone: 'forest',
+        periodLabel: '1 – 16 Sep',
+        summary: 'Definición de problemática regional, alcance v1.0 en modo sandbox, roles y comisión transparente del 8%.',
+        subtasks: ['Levantamiento de requerimientos', 'Business Model Canvas', 'Matriz de roles y alcance sandbox']
+      },
+      {
+        id: 'diseno',
+        title: 'Diseño y prototipos',
+        memberId: 'M2',
+        startPct: 11,
+        widthPct: 16,
+        progress: 100,
+        tone: 'gold',
+        periodLabel: '14 Sep – 3 Oct',
+        summary: 'Identidad visual de la Sierra Norte de Puebla, paleta institucional, sketches, wireframes y diseño en Figma.',
+        subtasks: ['Paleta (#0F3D2E, #14532D, #C9A227, #FBFAF7, #14231C)', 'Sketches y wireframes', 'Prototipo navegable en Figma']
+      },
+      {
+        id: 'arquitectura',
+        title: 'Arquitectura del sistema',
+        memberId: 'M1',
+        startPct: 20,
+        widthPct: 16,
+        progress: 100,
+        tone: 'forest',
+        periodLabel: '24 Sep – 14 Oct',
+        summary: 'Diseño de topología híbrida entre Express/EJS, MySQL 8, FastAPI, PostgreSQL 16, MongoDB 7 y GraphQL.',
+        subtasks: ['Diagrama de arquitectura', 'Diagrama de Workflow', 'Diagrama de Gantt']
+      },
+      {
+        id: 'marketplace',
+        title: 'Marketplace web',
+        memberId: 'M3',
+        startPct: 28,
+        widthPct: 43,
+        progress: 100,
+        tone: 'deep',
+        periodLabel: '4 Oct – 25 Nov',
+        summary: 'Catálogo público, fichas de piezas, perfiles de talleres, carrito, checkout sandbox y verificación QR.',
+        subtasks: ['Catálogo con filtros por región y técnica', 'Carrito y checkout en modo sandbox', 'Generador y verificador de certificados QR']
+      },
+      {
+        id: 'paneles',
+        title: 'Paneles (Artesano y Admin)',
+        memberId: 'M4',
+        startPct: 37,
+        widthPct: 43,
+        progress: 100,
+        tone: 'deep',
+        periodLabel: '15 Oct – 6 Dic',
+        summary: 'Autogestión de talleres con cobro cifrado AES-256-GCM y panel administrativo con consolidación en Xicotepec.',
+        subtasks: ['Panel Artesano: inventario y liquidaciones 8%', 'Cifrado AES-256-GCM de cuentas bancarias', 'Panel Admin: moderación, rutas Xicotepec y CSV']
+      },
+      {
+        id: 'api-hibrida',
+        title: 'API Híbrida (FastAPI + GraphQL)',
+        memberId: 'M6',
+        startPct: 37,
+        widthPct: 43,
+        progress: 100,
+        tone: 'gold',
+        periodLabel: '15 Oct – 6 Dic',
+        summary: 'Servicios REST con autenticación JWT en FastAPI y servicio GraphQL (Apollo) para reseñas y seguimiento.',
+        subtasks: ['Endpoints REST JWT en FastAPI', 'Compensación SQL/NoSQL ante fallos', 'Consultas y mutaciones GraphQL']
+      },
+      {
+        id: 'bases-datos',
+        title: 'Bases de datos (MySQL / PG / Mongo)',
+        memberId: 'M5',
+        startPct: 46,
+        widthPct: 36,
+        progress: 100,
+        tone: 'gold',
+        periodLabel: '26 Oct – 9 Dic',
+        summary: 'Esquema principal MySQL 8 (25 tablas, 72 triggers, 24 vistas), PostgreSQL 16 relacional y MongoDB 7 documental.',
+        subtasks: ['MySQL 8: db_serrania_marketplace y tb_logs', 'PostgreSQL 16 para API híbrida', 'MongoDB 7 para reseñas y auditoría']
+      },
+      {
+        id: 'integracion',
+        title: 'Integración y seguridad OWASP',
+        memberId: 'M7',
+        startPct: 74,
+        widthPct: 16,
+        progress: 100,
+        tone: 'forest',
+        periodLabel: '29 Nov – 18 Dic',
+        summary: 'Integración completa de módulos y endurecimiento con PBKDF2-SHA256, CSRF, rate limiting y cabeceras HTTP.',
+        subtasks: ['Integración Web ↔ FastAPI ↔ GraphQL', 'Controles PBKDF2, AES-256-GCM y CSRF', 'Bitácora dual de aplicación y BD']
+      },
+      {
+        id: 'pruebas',
+        title: 'Pruebas y validación',
+        memberId: 'M7',
+        startPct: 83,
+        widthPct: 14,
+        progress: 70,
+        tone: 'ink',
+        periodLabel: '10 – 27 Dic',
+        summary: 'Pruebas funcionales, pentest OWASP, pruebas de usabilidad y auditoría automatizada npm/pip en CI/CD.',
+        subtasks: ['Pruebas funcionales y de usabilidad', 'Validación de certificados QR y sandbox', 'GitHub Actions (npm audit / pip-audit)']
+      },
+      {
+        id: 'documentacion',
+        title: 'Documentación y despliegue',
+        memberId: 'M6',
+        startPct: 1,
+        widthPct: 98,
+        progress: 100,
+        tone: 'deep',
+        periodLabel: '1 Sep – 30 Dic',
+        summary: 'Documentación técnica continua, orquestación con Docker Compose y preparación de despliegue en VPS con TLS.',
+        subtasks: ['README técnico, amenazas y manuales', 'Contenedores Docker Compose', 'Despliegue en VPS con respaldos cifrados']
+      }
+    ];
+
+    const STORAGE_KEY = 'serrania_gantt_compact_7members_v2';
+
+    const state = {
+      rows: loadRows(),
+      selectedId: 'marketplace',
+      memberFilter: 'all'
+    };
+
+    function loadRows() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_ROWS));
+    }
+
+    function saveRows() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rows));
+      } catch (e) {}
+    }
+
+    function resetGantt() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.rows = JSON.parse(JSON.stringify(INITIAL_ROWS));
+      state.memberFilter = 'all';
+      renderAll();
+    }
+
+    function setMemberFilter(memberId) {
+      state.memberFilter = memberId;
+      renderAll();
+    }
+
+    function selectRow(id) {
+      state.selectedId = id;
+      renderRows();
+      renderInspector();
+    }
+
+    function updateProgress(id, val) {
+      const row = state.rows.find(r => r.id === id);
+      if (!row) return;
+      row.progress = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      saveRows();
+      updateTotalKPI();
+      renderRows();
+      renderInspector();
+    }
+
+    function updateMember(id, memberId) {
+      const row = state.rows.find(r => r.id === id);
+      if (!row) return;
+      row.memberId = memberId;
+      saveRows();
+      renderRows();
+      renderInspector();
+    }
+
+    function getToneClasses(tone) {
+      switch (tone) {
+        case 'forest':
+          return { track: 'bg-forest/20', fill: 'bg-forest' };
+        case 'gold':
+          return { track: 'bg-gold/25', fill: 'bg-gold' };
+        case 'ink':
+          return { track: 'bg-ink/20', fill: 'bg-ink' };
+        default:
+          return { track: 'bg-deep/20', fill: 'bg-deep' };
+      }
+    }
+
+    function getMemberPhotoClone(memberId) {
+      const slot = document.querySelector(`.member-photo-slot[data-member="${memberId}"]`);
+      if (slot) {
+        const img = slot.querySelector('img');
+        if (img) {
+          return `<img src="${img.getAttribute('src')}" alt="${img.getAttribute('alt') || ''}" class="w-full h-full object-cover" />`;
+        }
+      }
+      return `<span class="text-[9px] font-mono font-bold text-muted">${TEAM[memberId]?.initials || ''}</span>`;
+    }
+
+    function updateMemberButtonsUI() {
+      const btnAll = document.getElementById('btn-all-members');
+      btnAll.className = state.memberFilter === 'all'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-deep text-cream transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-cream text-ink border border-border hover:border-forest transition';
+
+      document.querySelectorAll('[data-member-card]').forEach(btn => {
+        const mId = btn.getAttribute('data-member-card');
+        btn.className = mId === state.memberFilter
+          ? 'flex items-center gap-2.5 p-2 rounded-xl border-2 border-gold bg-cream text-left transition'
+          : 'flex items-center gap-2.5 p-2 rounded-xl border border-border bg-cream/60 hover:border-forest text-left transition';
+      });
+    }
+
+    function updateTotalKPI() {
+      const avg = Math.round(state.rows.reduce((acc, r) => acc + r.progress, 0) / state.rows.length);
+      document.getElementById('kpi-total-progress').textContent = `${avg}%`;
+    }
+
+    function renderRows() {
+      const container = document.getElementById('gantt-rows');
+      const visibleRows = state.rows.filter(r => state.memberFilter === 'all' || r.memberId === state.memberFilter);
+
+      if (visibleRows.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-muted">No hay fases asignadas a este integrante.</div>`;
+        return;
+      }
+
+      container.innerHTML = visibleRows.map(row => {
+        const selected = row.id === state.selectedId;
+        const colors = getToneClasses(row.tone);
+
+        return `
+          <div
+            onclick="selectRow('${row.id}')"
+            role="button"
+            tabindex="0"
+            class="grid grid-cols-12 items-center py-3 px-2 -mx-2 rounded-xl cursor-pointer transition ${
+              selected ? 'bg-cream ring-1 ring-gold/60' : 'hover:bg-cream/60'
+            }"
+          >
+            <!-- Columna Izquierda: Nombre de Fase -->
+            <div class="col-span-5 sm:col-span-4 pr-3 flex items-center justify-between gap-2 min-w-0">
+              <span title="${row.title}" class="min-w-0 flex-1 text-xs sm:text-[13px] whitespace-normal break-words leading-tight ${selected ? 'font-bold text-forest' : 'font-medium text-ink'}">${row.title}</span>
+              <span class="hidden sm:inline-block text-[10px] font-mono text-muted shrink-0">${row.progress}%</span>
+            </div>
+
+            <!-- Columna Derecha: Línea de tiempo compacta SEP - OCT - NOV - DIC -->
+            <div class="col-span-7 sm:col-span-8 relative h-5 flex items-center">
+              <!-- Marcas verticales sutiles al inicio de cada mes (SEP, OCT, NOV, DIC) -->
+              <div class="absolute inset-0 grid grid-cols-4 pointer-events-none">
+                <div class="border-l border-border h-3 my-auto"></div>
+                <div class="border-l border-border h-3 my-auto"></div>
+                <div class="border-l border-border h-3 my-auto"></div>
+                <div class="border-l border-r border-border h-3 my-auto"></div>
+              </div>
+
+              <!-- Barra Cápsula Compacta (10px de alto) -->
+              <div
+                class="relative z-10 h-2.5 rounded-full overflow-hidden ${colors.track}"
+                style="margin-left: ${row.startPct}%; width: ${row.widthPct}%;"
+                title="${row.title} (${row.periodLabel}) · ${row.progress}%"
+              >
+                <div
+                  class="h-full rounded-full transition-all duration-300 ${colors.fill}"
+                  style="width: ${row.progress}%;"
+                ></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInspector() {
+      const inspector = document.getElementById('phase-inspector');
+      const row = state.rows.find(r => r.id === state.selectedId) || state.rows[0];
+      if (!row) return;
+
+      inspector.innerHTML = `
+        <div class="border-b border-border pb-3">
+          <div class="flex items-center justify-between text-[11px] font-mono text-deep mb-1">
+            <span>${row.periodLabel}</span>
+            <span class="font-bold text-forest">${row.progress}% completado</span>
+          </div>
+          <h2 class="text-base font-bold text-forest leading-snug">${row.title}</h2>
+        </div>
+
+        <!-- Responsable -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Responsable</label>
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-cream border border-border">
+            <div class="member-photo-slot w-9 h-9 rounded-full">
+              ${getMemberPhotoClone(row.memberId)}
+            </div>
+            <select
+              onchange="updateMember('${row.id}', this.value)"
+              aria-label="Seleccionar responsable"
+              class="min-w-0 w-full flex-1 bg-transparent text-ellipsis overflow-hidden whitespace-nowrap text-xs font-bold text-forest focus:outline-none"
+            >
+              ${Object.values(TEAM).map(m => `
+                <option value="${m.id}" ${m.id === row.memberId ? 'selected' : ''}>${m.name} — ${m.role} · ${m.enrollment}</option>
+              `).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Control de Progreso -->
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <label for="row-progress" class="text-[11px] font-bold uppercase tracking-wider text-muted">Progreso de Fase</label>
+            <span class="font-mono font-bold text-forest">${row.progress}%</span>
+          </div>
+          <input
+            id="row-progress"
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value="${row.progress}"
+            oninput="updateProgress('${row.id}', this.value)"
+            class="w-full cursor-pointer"
+          />
+        </div>
+
+        <!-- Descripción y Entregables -->
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Descripción</span>
+          <p class="text-xs text-ink leading-relaxed">${row.summary}</p>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5">Actividades Clave</span>
+          <ul class="space-y-1.5 text-xs text-ink">
+            ${row.subtasks.map(st => `
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gold shrink-0"></span>
+                <span>${st}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      updateMemberButtonsUI();
+      updateTotalKPI();
+      renderRows();
+      renderInspector();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

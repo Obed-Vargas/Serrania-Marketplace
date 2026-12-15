@@ -1,0 +1,121 @@
+<%- include('../partials/header') %>
+
+<div class="shell page-head">
+  <nav class="breadcrumbs" aria-label="Ruta">
+    <a href="/">Inicio</a><span>/</span><span aria-current="page">Catálogo</span>
+  </nav>
+  <h1 style="margin-bottom:.4rem"><%= filters.q ? 'Resultados para “' + filters.q + '”' : 'Catálogo de artesanías' %></h1>
+  <p class="lede" style="margin:0">
+    <%= format.number(total) %> pieza<%= total === 1 ? '' : 's' %> hechas a mano por talleres de la Sierra Norte de Puebla.
+  </p>
+</div>
+
+<div class="shell catalog-layout">
+  <aside class="filters">
+    <h2>Filtros <a class="tiny" href="/catalogo" style="font-weight:600">Limpiar</a></h2>
+    <form action="/catalogo" method="get" id="filters-form">
+      <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+
+      <div class="filters__group">
+        <h3>Buscar</h3>
+        <input class="input" type="search" name="q" value="<%= filters.q || '' %>" placeholder="Ej. rebozo, barro…" aria-label="Buscar en el catálogo">
+      </div>
+
+      <div class="filters__group">
+        <h3>Categoría</h3>
+        <div class="filter-list">
+          <label>
+            <input type="radio" name="categoria" value="" <%= !filters.categoryId ? 'checked' : '' %>>
+            Todas las categorías
+          </label>
+          <% categories.forEach(function (category) { %>
+            <label>
+              <input type="radio" name="categoria" value="<%= category.ID %>" <%= filters.categoryId === category.ID ? 'checked' : '' %>>
+              <span><%= category.sup_id_category ? '— ' : '' %><%= category.name %></span>
+              <span class="count"><%= category.total %></span>
+            </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="filters__group">
+        <h3>Región</h3>
+        <div class="filter-list">
+          <label>
+            <input type="radio" name="region" value="" <%= !filters.regionId ? 'checked' : '' %>>
+            Toda la sierra
+          </label>
+          <% regions.forEach(function (region) { %>
+            <label>
+              <input type="radio" name="region" value="<%= region.ID %>" <%= filters.regionId === region.ID ? 'checked' : '' %>>
+              <span><%= region.name %></span>
+              <span class="count"><%= region.total %></span>
+            </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="filters__group">
+        <h3>Precio (MXN)</h3>
+        <div class="price-row">
+          <input class="input" type="number" name="min" min="0" step="50" placeholder="Mín" value="<%= filters.minPrice !== null && filters.minPrice !== undefined ? filters.minPrice : '' %>" aria-label="Precio mínimo">
+          <span class="muted">—</span>
+          <input class="input" type="number" name="max" min="0" step="50" placeholder="Máx" value="<%= filters.maxPrice !== null && filters.maxPrice !== undefined ? filters.maxPrice : '' %>" aria-label="Precio máximo">
+        </div>
+      </div>
+
+      <div class="filters__group">
+        <button class="btn btn--primary btn--block" type="submit">Aplicar filtros</button>
+      </div>
+    </form>
+  </aside>
+
+  <div>
+    <div class="catalog-toolbar">
+      <div class="chips">
+        <% if (filters.q) { %><span class="chip">“<%= filters.q %>” <a href="/catalogo" aria-label="Quitar búsqueda">×</a></span><% } %>
+        <% const activeCategory = categories.find(function (c) { return c.ID === filters.categoryId; }); %>
+        <% if (activeCategory) { %><span class="chip"><%= activeCategory.name %> <a href="/catalogo" aria-label="Quitar categoría">×</a></span><% } %>
+        <% const activeRegion = regions.find(function (r) { return r.ID === filters.regionId; }); %>
+        <% if (activeRegion) { %><span class="chip"><%= activeRegion.name %> <a href="/catalogo" aria-label="Quitar región">×</a></span><% } %>
+        <% if (filters.minPrice !== null || filters.maxPrice !== null) { %><span class="chip">Precio filtrado <a href="/catalogo" aria-label="Quitar precio">×</a></span><% } %>
+        <% if (!filters.q && !filters.categoryId && !filters.regionId && filters.minPrice === null && filters.maxPrice === null) { %>
+          <span class="muted">Mostrando todas las piezas disponibles</span>
+        <% } %>
+      </div>
+      <form action="/catalogo" method="get" data-autosubmit>
+        <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>"><% } %>
+        <% if (filters.categoryId) { %><input type="hidden" name="categoria" value="<%= filters.categoryId %>"><% } %>
+        <% if (filters.regionId) { %><input type="hidden" name="region" value="<%= filters.regionId %>"><% } %>
+        <% if (filters.minPrice !== null) { %><input type="hidden" name="min" value="<%= filters.minPrice %>"><% } %>
+        <% if (filters.maxPrice !== null) { %><input type="hidden" name="max" value="<%= filters.maxPrice %>"><% } %>
+        <label class="tiny muted" for="sort">Ordenar por</label>
+        <select class="select" id="sort" name="sort">
+          <option value="recent" <%= filters.sort === 'recent' ? 'selected' : '' %>>Más recientes</option>
+          <option value="popular" <%= filters.sort === 'popular' ? 'selected' : '' %>>Más vendidos</option>
+          <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Precio: menor a mayor</option>
+          <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Precio: mayor a menor</option>
+          <option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>>Nombre A–Z</option>
+        </select>
+      </form>
+    </div>
+
+    <% if (!products.length) { %>
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <h2>Sin resultados</h2>
+        <p>No encontramos piezas con esos filtros. Prueba con otra categoría, región o rango de precio.</p>
+        <a class="btn btn--primary" href="/catalogo" style="margin-top:1rem">Ver todo el catálogo</a>
+      </div>
+    <% } else { %>
+      <div class="product-grid">
+        <% products.forEach(function (product) { %>
+          <%- include('../partials/product-card', { product: product }) %>
+        <% }); %>
+      </div>
+      <%- include('../partials/pagination', { pagination: pagination }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

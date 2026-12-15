@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/artisan-nav', { active: 'liquidaciones' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Liquidaciones</h1>
+        <p>Desglose de ventas, comisión de plataforma y monto neto a tu favor.</p>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Neto pagado</div>
+        <div class="kpi__value"><%= format.money(summary.net) %></div>
+        <div class="kpi__note">Liquidaciones con estado Pagado</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Venta bruta liquidada</div>
+        <div class="kpi__value"><%= format.money(summary.gross) %></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Comisión plataforma</div>
+        <div class="kpi__value"><%= format.money(summary.commission) %></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Periodos registrados</div>
+        <div class="kpi__value"><%= payouts.length %></div>
+        <div class="kpi__note">Corte quincenal</div>
+      </div>
+    </div>
+
+    <% if (!payouts.length) { %>
+      <div class="empty-state">
+        <h2>Aún no hay liquidaciones</h2>
+        <p>Se generan al cerrar el periodo quincenal con pedidos pagados.</p>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Periodo</th><th>Venta bruta</th><th>Comisión</th><th>Neto</th><th>Estado</th><th>Pagado</th></tr></thead>
+            <tbody>
+              <% payouts.forEach(function (payout) { %>
+                <tr>
+                  <td class="cell-main"><%= format.date(payout.period_start) %> – <%= format.date(payout.period_end) %></td>
+                  <td><%= format.money(payout.gross_amount) %></td>
+                  <td><%= format.money(payout.commission_amount) %> <span class="cell-sub"><%= payout.gross_amount > 0 ? Math.round(Number(payout.commission_amount) / Number(payout.gross_amount) * 1000) / 10 : 0 %>%</span></td>
+                  <td><strong><%= format.money(payout.net_amount) %></strong></td>
+                  <td><span class="status <%= format.statusClass(payout.payout_status) %>"><%= payout.payout_status %></span></td>
+                  <td class="tiny muted"><%= format.date(payout.paid_at) %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="notice" style="margin-top:1.2rem">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>Las liquidaciones conservan la regla del esquema: <strong>neto = bruto − comisión</strong>. Cualquier ajuste queda en la bitácora de auditoría.</span>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

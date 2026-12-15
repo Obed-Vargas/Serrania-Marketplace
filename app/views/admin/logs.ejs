@@ -1,0 +1,91 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'bitacora' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Bitácora y monitoreo</h1>
+        <p>Eventos de la aplicación y cambios registrados por los disparadores de la base de datos.</p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/admin/seguridad">Ver seguridad</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <div class="panel">
+        <div class="panel__head"><h2>Eventos de la aplicación</h2><span class="badge badge--muted"><%= appLogs.length %> recientes</span></div>
+        <div class="panel__body">
+          <div class="log-list">
+            <% if (!appLogs.length) { %><p class="tiny muted" style="margin:0">Sin eventos registrados.</p><% } %>
+            <% appLogs.forEach(function (entry) { %>
+              <div class="log-row">
+                <div>
+                  <span class="log-row__action"><%= entry.action %></span>
+                  <span class="tiny muted" style="display:block"><%= format.datetime(entry.created_at) %></span>
+                </div>
+                <div>
+                  <span class="tiny"><%= entry.detail || entry.entity || '—' %></span>
+                  <span class="log-row__meta" style="display:block">
+                    <%= entry.email || entry.persona || 'Anónimo' %> · IP <code><%= entry.ip_address || '—' %></code>
+                    <% if (entry.entity) { %> · <code><%= entry.entity %><%= entry.entity_ID ? '#' + entry.entity_ID : '' %></code><% } %>
+                  </span>
+                </div>
+                <span class="status <%= entry.result === 'Exito' ? 'ok' : (entry.result === 'Fallo' ? 'bad' : 'warn') %>"><%= entry.result %></span>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:1.1rem">
+          <div class="panel__head"><h2>Auditoría de base de datos</h2></div>
+          <div class="panel__body" style="padding-bottom:.4rem">
+            <form action="/admin/bitacora" method="get" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem" data-autosubmit>
+              <select class="select" name="tabla" style="flex:1;min-width:120px">
+                <option value="">Todas las tablas</option>
+                <% tables.forEach(function (table) { %>
+                  <option value="<%= table.table_name %>" <%= filters.table === table.table_name ? 'selected' : '' %>><%= table.table_name %></option>
+                <% }); %>
+              </select>
+              <select class="select" name="operacion" style="flex:1;min-width:110px">
+                <option value="">Toda operación</option>
+                <% ['Create', 'Update', 'Delete'].forEach(function (operation) { %>
+                  <option value="<%= operation %>" <%= filters.operation === operation ? 'selected' : '' %>><%= operation %></option>
+                <% }); %>
+              </select>
+              <button class="btn btn--soft btn--sm" type="submit">Filtrar</button>
+            </form>
+          </div>
+          <div class="table-scroll" style="max-height:520px">
+            <table class="data">
+              <thead><tr><th>Tabla</th><th>Operación</th><th>Descripción</th><th>Fecha</th></tr></thead>
+              <tbody>
+                <% if (!dbLogs.length) { %><tr><td colspan="4" class="muted">Sin registros de auditoría.</td></tr><% } %>
+                <% dbLogs.forEach(function (entry) { %>
+                  <tr>
+                    <td class="cell-main tiny"><%= entry.table_name %></td>
+                    <td><span class="badge <%= entry.table_operation === 'Delete' ? 'badge--bad' : (entry.table_operation === 'Update' ? 'badge--warn' : 'badge--ok') %>"><%= entry.table_operation %></span></td>
+                    <td class="tiny"><%= format.truncate(entry.table_description, 70) %><span class="cell-sub"><%= entry.db_users %></span></td>
+                    <td class="tiny"><%= format.datetime(entry.operation_date) %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__body">
+            <h3 style="font-size:.85rem">Retención y respaldos</h3>
+            <p class="tiny muted" style="margin:0 0 .6rem">Los eventos se conservan para análisis forense. Los respaldos siguen la regla 3-2-1: tres copias, dos medios y una fuera de sitio.</p>
+            <a class="btn btn--ghost btn--sm" href="/admin/reportes">Ver reportes operativos</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

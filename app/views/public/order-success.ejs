@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+
+<section class="shell confirm-hero">
+  <div class="confirm-check">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+  </div>
+  <span class="eyebrow" style="justify-content:center">Pedido #<%= order.ID %></span>
+  <h1>¡Gracias por comprar directo a la sierra!</h1>
+  <p>Tu pedido quedó registrado. Enviamos la confirmación a <strong><%= order.buyer_email %></strong>.</p>
+
+  <ol class="order-timeline" style="max-width:640px;margin-inline:auto">
+    <li class="is-done">Pedido creado</li>
+    <li class="<%= order.order_status === 'Pendiente de pago' ? '' : 'is-done' %>">Pago</li>
+    <li>Preparación</li>
+    <li>En camino</li>
+    <li>Entregado</li>
+  </ol>
+
+  <div style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+    <a class="btn btn--primary" href="/pedido/<%= order.ID %>">Ver mi pedido</a>
+    <a class="btn btn--ghost" href="/catalogo">Seguir comprando</a>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell" style="display:grid;grid-template-columns:1.4fr .9fr;gap:1.4rem;align-items:start" id="order-summary">
+    <div class="panel">
+      <div class="panel__head"><h2>Piezas del pedido</h2><span class="status <%= format.statusClass(order.order_status) %>"><%= order.order_status %></span></div>
+      <div class="panel__body" style="padding:0">
+        <% items.forEach(function (item) { %>
+          <div style="display:flex;gap:.8rem;align-items:center;padding:1rem 1.25rem;border-bottom:1px solid var(--line)">
+            <img src="/img/products/placeholder.svg" alt="" style="width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--cream-dark)">
+            <div style="flex:1;min-width:0">
+              <strong style="display:block;font-size:.9rem"><%= item.name %></strong>
+              <span class="tiny muted"><%= item.workshop_name %> · <%= item.artisan_region %> · x<%= item.quantity %></span>
+            </div>
+            <strong class="tiny"><%= format.money(item.unit_price * item.quantity) %></strong>
+          </div>
+        <% }); %>
+      </div>
+      <div class="panel__body">
+        <div class="summary__row"><span>Subtotal</span><span><%= format.money(order.subtotal) %></span></div>
+        <div class="summary__row"><span>Envío</span><span><%= Number(order.shipping_total) === 0 ? 'Gratis' : format.money(order.shipping_total) %></span></div>
+        <div class="summary__row"><span>Comisión de plataforma</span><span><%= format.money(order.commission_total) %></span></div>
+        <div class="summary__total"><span>Total pagado</span><strong><%= format.money(order.total) %></strong></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="panel__head"><h2>Envío</h2></div>
+        <div class="panel__body">
+          <p style="font-size:.88rem;margin-bottom:.3rem"><strong><%= order.street %> <%= order.ext_number %><% if (order.int_number) { %> int. <%= order.int_number %><% } %></strong></p>
+          <p class="tiny muted"><%= order.neighborhood %>, CP <%= order.postal_code %><br><%= order.region_name %>, <%= order.state %></p>
+          <% if (shipments.length) { %>
+            <div style="margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--line)">
+              <p class="tiny muted" style="margin-bottom:.3rem">Guía de rastreo</p>
+              <code class="certificate__code" style="display:block"><%= shipments[0].tracking_number %></code>
+              <a class="link-arrow" href="/seguimiento?guia=<%= encodeURIComponent(shipments[0].tracking_number) %>" style="margin-top:.6rem">Seguir envío</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h2>Pago</h2></div>
+        <div class="panel__body">
+          <% payments.forEach(function (payment) { %>
+            <p style="font-size:.88rem;margin-bottom:.3rem"><strong><%= payment.method_name %></strong></p>
+            <p class="tiny muted" style="margin-bottom:.4rem">Estado: <span class="status <%= format.statusClass(payment.payment_status) %>"><%= payment.payment_status %></span></p>
+            <p class="tiny muted" style="margin:0">Referencia: <code><%= payment.external_reference %></code></p>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

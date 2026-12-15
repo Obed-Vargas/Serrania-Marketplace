@@ -1,0 +1,93 @@
+<%- include('../partials/header') %>
+
+<div class="shell page-head" style="padding-bottom:1rem">
+  <nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/autenticidad">Autenticidad</a><span>/</span><span aria-current="page"><%= certificate.qr_code %></span></nav>
+  <div style="display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div>
+      <span class="badge badge--ok" style="margin-bottom:.5rem">✓ Verificado</span>
+      <h1 style="margin-bottom:.2rem">Pieza auténtica de la sierra</h1>
+      <p class="muted" style="margin:0">Certificado emitido por Serranía Marketplace el <%= format.date(certificate.issue_date) %>.</p>
+    </div>
+    <button class="btn btn--ghost no-print" type="button" onclick="window.print()">Imprimir certificado</button>
+  </div>
+</div>
+
+<section class="section" style="padding-top:.4rem">
+  <div class="shell auth-layout">
+    <div class="certificate">
+      <div class="certificate__band">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9L3.5 8.2l5.9-.8z"/></svg>
+        <div>
+          <strong>Certificado de autenticidad</strong>
+          <span>Serranía Marketplace · Sierra Norte de Puebla</span>
+        </div>
+      </div>
+      <div class="certificate__body">
+        <div class="certificate__media">
+          <img src="<%= certificate.image_url || '/img/products/placeholder.svg' %>" alt="<%= certificate.product_name %>">
+        </div>
+        <div>
+          <p class="tiny muted" style="margin-bottom:.2rem">Pieza</p>
+          <h2 style="font-size:1.3rem;margin-bottom:.3rem"><%= certificate.product_name %></h2>
+          <p class="tiny" style="color:var(--forest-700);font-weight:700;margin-bottom:.6rem"><%= certificate.technique_name %> · <%= certificate.main_material %></p>
+          <p class="tiny muted" style="margin-bottom:.3rem">Código de verificación</p>
+          <code class="certificate__code"><%= certificate.qr_code %></code>
+        </div>
+      </div>
+      <div class="certificate__body" style="grid-template-columns:1fr;padding-top:0">
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Taller</th><td><a href="/artesano/<%= certificate.artisan_ID %>"><%= certificate.workshop_name %></a></td></tr>
+            <tr><th>Artesano(a)</th><td><%= certificate.first_name %> <%= certificate.last_name %></td></tr>
+            <tr><th>Comunidad de origen</th><td><%= certificate.region_name %>, <%= certificate.state %></td></tr>
+            <tr><th>Técnica</th><td><%= certificate.technique_name %></td></tr>
+            <tr><th>Material principal</th><td><%= certificate.main_material %></td></tr>
+            <tr><th>Fecha de emisión</th><td><%= format.date(certificate.issue_date) %></td></tr>
+          </tbody>
+        </table>
+        <% if (certificate.collective_property_notice) { %>
+          <p class="tiny muted" style="margin:1rem 0 0;padding:.8rem;background:var(--cream);border-radius:10px;border:1px dashed var(--line-strong)">
+            <strong style="color:var(--ink-soft)">Aviso de propiedad colectiva:</strong> <%= certificate.collective_property_notice %>
+          </p>
+        <% } %>
+      </div>
+      <div class="certificate__foot">
+        <img src="<%= qrDataUrl %>" alt="Código QR para verificar el certificado">
+        <div>
+          <strong style="display:block;font-size:.88rem">Escanea para verificar</strong>
+          <p class="tiny muted" style="margin:.2rem 0 0">Apunta la cámara de tu teléfono al código. También puedes abrir <a href="<%= verifyUrl %>">este enlace</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <span class="eyebrow">La historia de la pieza</span>
+      <h2>Hecha por manos de la sierra</h2>
+      <p class="lede"><%= certificate.creator_story || certificate.description %></p>
+
+      <% if (certificate.cultural_story) { %>
+        <div class="panel" style="padding:1.1rem 1.2rem;margin:1.1rem 0">
+          <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted)">Historia cultural del taller</h3>
+          <p style="margin:0;font-size:.92rem;color:var(--ink-soft)"><%= certificate.cultural_story %></p>
+        </div>
+      <% } %>
+
+      <div class="panel" style="padding:1.1rem 1.2rem;margin-bottom:1.1rem">
+        <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted)">Sobre la técnica</h3>
+        <p style="margin:0;font-size:.92rem;color:var(--ink-soft)"><%= certificate.technique_description || 'Técnica artesanal transmitida de generación en generación en la Sierra Norte de Puebla.' %></p>
+      </div>
+
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+        <a class="btn btn--primary" href="/producto/<%= certificate.product_ID %>">Ver la pieza en el catálogo</a>
+        <a class="btn btn--ghost" href="/artesano/<%= certificate.artisan_ID %>">Conocer el taller</a>
+      </div>
+
+      <div class="notice notice--ok no-print" style="margin-top:1.4rem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Este certificado se genera al publicar la pieza y se conserva en la base de datos con auditoría de cambios.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

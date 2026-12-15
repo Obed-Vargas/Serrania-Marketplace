@@ -1,0 +1,30 @@
+<nav class="dash-nav" aria-label="Mi cuenta">
+  <div class="dash-nav__user">
+    <span class="avatar"><%= format.initials(user.firstName, user.lastName) %></span>
+    <div>
+      <strong><%= user.firstName %> <%= user.lastName %></strong>
+      <span><%= user.email %></span>
+    </div>
+  </div>
+  <a href="/mi-cuenta/pedidos" class="<%= active === 'pedidos' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+    Mis pedidos
+  </a>
+  <a href="/mi-cuenta/direcciones" class="<%= active === 'direcciones' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    Direcciones
+  </a>
+  <a href="/mi-cuenta/perfil" class="<%= active === 'perfil' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/></svg>
+    Perfil y seguridad
+  </a>
+  <a href="/carrito" class="<%= active === 'carrito' ? 'is-active' : '' %>">
+    <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+    Mi carrito
+  </a>
+  <div class="dash-nav__sep"></div>
+  <a href="/catalogo">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16v14H4z"/><path d="M8 10h8M8 14h5"/></svg>
+    Seguir comprando
+  </a>
+</nav>

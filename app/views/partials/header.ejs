@@ -1,0 +1,92 @@
+<% const _user = typeof user !== 'undefined' ? user : null; %>
+<% const _cartCount = typeof cartCount !== 'undefined' ? cartCount : 0; %>
+<% const _path = typeof currentPath !== 'undefined' ? currentPath : ''; %>
+<% const _query = typeof query !== 'undefined' ? query : {}; %>
+<% const _fmt = typeof format !== 'undefined' ? format : null; %>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Serranía Marketplace</title>
+  <meta name="description" content="<%= typeof description !== 'undefined' && description ? description : 'Marketplace de artesanías auténticas de la Sierra Norte de Puebla. Compra directo a los artesanos.' %>">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <meta property="og:title" content="<%= title %> · Serranía Marketplace">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Serranía Marketplace">
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="announcement">
+  <div class="shell announcement__inner">
+    <span>Envío gratis desde $1,500 MXN</span>
+    <span class="announcement__dot" aria-hidden="true"></span>
+    <span>Compra directo a los artesanos, sin intermediarios</span>
+  </div>
+</div>
+<header class="site-header">
+  <div class="shell header__inner">
+    <a class="brand" href="/" aria-label="Serranía Marketplace, inicio">
+      <img src="/img/logo.svg" alt="" width="42" height="42">
+      <span class="brand__text">
+        <strong>Serranía</strong>
+        <small>Marketplace artesanal</small>
+      </span>
+    </a>
+
+    <form class="header-search" action="/catalogo" method="get" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input type="search" name="q" placeholder="Busca textiles, barro, madera…" value="<%= _query.q || '' %>" aria-label="Buscar artesanías">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <nav class="header-nav" id="header-nav" aria-label="Navegación principal">
+      <a href="/catalogo" class="<%= _path === '/catalogo' ? 'is-active' : '' %>">Catálogo</a>
+      <a href="/artesanos" class="<%= _path === '/artesanos' ? 'is-active' : '' %>">Artesanos</a>
+      <a href="/autenticidad" class="<%= _path.indexOf('/autenticidad') === 0 ? 'is-active' : '' %>">Autenticidad</a>
+      <a href="/como-funciona" class="<%= _path === '/como-funciona' ? 'is-active' : '' %>">Cómo funciona</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-button" href="/seguimiento" title="Seguir un envío" aria-label="Seguir un envío">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      </a>
+      <% if (_user) { %>
+        <% if (_user.role === 'Cliente') { %>
+          <a class="icon-button" href="/carrito" title="Mi carrito" aria-label="Mi carrito">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+            <% if (_cartCount > 0) { %><span class="cart-badge"><%= _cartCount %></span><% } %>
+          </a>
+        <% } %>
+        <a class="account-pill" href="<%= _user.role === 'Administrador' ? '/admin' : (_user.role === 'Artesano' ? '/artesano/panel' : '/mi-cuenta/pedidos') %>">
+          <span class="avatar avatar--sm"><%= _fmt ? _fmt.initials(_user.firstName, _user.lastName) : 'SR' %></span>
+          <span class="account-pill__text">
+            <small><%= _user.role %></small>
+            <strong><%= _user.firstName || _user.nick %></strong>
+          </span>
+        </a>
+        <form action="/logout" method="post" class="logout-form">
+          <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+          <button class="icon-button" type="submit" title="Cerrar sesión" aria-label="Cerrar sesión">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M9 12h9"/></svg>
+          </button>
+        </form>
+      <% } else { %>
+        <a class="btn btn--ghost btn--sm" href="/login">Entrar</a>
+        <a class="btn btn--primary btn--sm" href="/registro">Crear cuenta</a>
+      <% } %>
+      <button class="menu-toggle" type="button" aria-controls="header-nav" aria-expanded="false" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <form class="mobile-search" action="/catalogo" method="get" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input type="search" name="q" placeholder="Buscar artesanías…" value="<%= _query.q || '' %>" aria-label="Buscar artesanías">
+    <button type="submit">Buscar</button>
+  </form>
+</header>
+<main id="contenido">
+  <%- include('flash') %>

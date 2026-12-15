@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/artisan-nav', { active: 'perfil' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Perfil del taller</h1>
+        <p>Esta información aparece en tu página pública y en los certificados de autenticidad.</p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/artesano/<%= profile.ID %>" target="_blank" rel="noopener">Ver tienda pública</a>
+    </div>
+
+    <% if (errors && errors.length) { %>
+      <div class="flash flash--error" role="alert"><span class="flash__icon">!</span><p><%= errors.join(' ') %></p></div>
+    <% } %>
+
+    <div style="display:grid;grid-template-columns:1.3fr .8fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <form class="panel" action="/artesano/perfil" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="panel__head">
+          <h2>Datos públicos</h2>
+          <span class="badge <%= profile.verified ? 'badge--ok' : 'badge--muted' %>"><%= profile.verified ? 'Verificado' : 'En revisión' %></span>
+        </div>
+        <div class="panel__body">
+          <div class="form-row">
+            <div class="field">
+              <label for="workshopName">Nombre del taller</label>
+              <input class="input" id="workshopName" name="workshopName" value="<%= profile.workshop_name %>" maxlength="150" required>
+            </div>
+            <div class="field">
+              <label for="regionId">Región</label>
+              <select class="select" id="regionId" name="regionId" required>
+                <% regions.forEach(function (region) { %>
+                  <option value="<%= region.ID %>" <%= profile.region_ID === region.ID ? 'selected' : '' %>><%= region.name %>, <%= region.state %></option>
+                <% }); %>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="biography">Biografía del taller</label>
+            <textarea class="textarea" id="biography" name="biography" maxlength="2000" rows="4" required><%= profile.biography %></textarea>
+          </div>
+          <div class="field">
+            <label for="culturalStory">Historia cultural</label>
+            <textarea class="textarea" id="culturalStory" name="culturalStory" maxlength="4000" rows="4"><%= profile.cultural_story || '' %></textarea>
+            <span class="hint">Se muestra en tu página y en los certificados, para reconocer la propiedad colectiva de los diseños.</span>
+          </div>
+
+          <hr>
+          <h3 style="font-size:1rem">Datos de cobro</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="payoutMethod">Forma de cobro</label>
+              <select class="select" id="payoutMethod" name="payoutMethod">
+                <option value="Transferencia SPEI" <%= profile.payout_method === 'Transferencia SPEI' ? 'selected' : '' %>>Transferencia SPEI</option>
+                <option value="Retiro en efectivo" <%= profile.payout_method === 'Retiro en efectivo' ? 'selected' : '' %>>Retiro en efectivo</option>
+                <option value="OXXO" <%= profile.payout_method === 'OXXO' ? 'selected' : '' %>>OXXO</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="payoutAccount">Cuenta o CLABE</label>
+              <input class="input" id="payoutAccount" name="payoutAccount" maxlength="30" placeholder="<%= profile.payout_account_masked %>">
+              <label><input type="checkbox" name="clearPayoutAccount" value="1"> Eliminar cuenta de cobro guardada</label>
+              <span class="hint">Déjalo vacío para conservar la cuenta actual. Se cifra con AES-256-GCM.</span>
+            </div>
+          </div>
+
+          <button class="btn btn--primary" type="submit">Guardar perfil</button>
+        </div>
+      </form>
+
+      <div>
+        <div class="panel" style="margin-bottom:1rem">
+          <div class="panel__head"><h2>Resumen</h2></div>
+          <div class="panel__body">
+            <table class="spec-table">
+              <tbody>
+                <tr><th>Región</th><td><%= profile.region_name %></td></tr>
+                <tr><th>Comisión</th><td><%= profile.commission_percent %>%</td></tr>
+                <tr><th>Verificación</th><td><%= profile.verified ? format.date(profile.verification_date) : 'Pendiente' %></td></tr>
+                <tr><th>Cobro</th><td><%= profile.payout_account_masked %></td></tr>
+                <tr><th>Alta</th><td><%= format.date(profile.creation_date) %></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel__body">
+            <h3 style="font-size:.85rem">Privacidad de tus datos</h3>
+            <p class="tiny muted" style="margin:0">La cuenta de cobro se almacena cifrada y solo se muestra enmascarada. El equipo administrativo no puede verla en texto plano desde el panel.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

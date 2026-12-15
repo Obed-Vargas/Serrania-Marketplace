@@ -1,0 +1,86 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'logistica' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Consolidación #<%= consolidation.ID %></h1>
+        <p><%= consolidation.route_summary %></p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/admin/logistica">Volver</a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Estado</div>
+        <div class="kpi__value" style="font-size:1.2rem"><%= consolidation.consolidation_status %></div>
+        <div class="kpi__note">Fecha planeada: <%= format.date(consolidation.planned_date) %></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Peso total</div>
+        <div class="kpi__value"><%= consolidation.total_weight_kg %> kg</div>
+        <div class="kpi__note"><%= shipments.length %> guías consolidadas</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Costo estimado</div>
+        <div class="kpi__value"><%= format.money(consolidation.estimated_cost) %></div>
+        <div class="kpi__note">Tarifa consolidada</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Ahorro estimado</div>
+        <div class="kpi__value" style="color:var(--ok)"><%= format.money(consolidation.estimated_savings) %></div>
+        <div class="kpi__note">vs. envíos individuales</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:1.2rem">
+      <div class="panel__head"><h2>Ruta</h2></div>
+      <div class="panel__body">
+        <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;font-size:.88rem">
+          <span class="badge badge--forest"><%= consolidation.origin_name %></span>
+          <span class="muted">→ centro de acopio →</span>
+          <span class="badge badge--forest"><%= consolidation.destination_name %></span>
+        </div>
+        <p class="tiny muted" style="margin:.8rem 0 0">Para talleres que no son centro de acopio, la ruta se calcula pasando por Xicotepec. La distancia y el tiempo se estiman con coordenadas de las regiones.</p>
+        <form action="/admin/logistica/<%= consolidation.ID %>/estado" method="post" style="display:flex;gap:.5rem;align-items:center;margin-top:1rem;flex-wrap:wrap">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <select class="select" name="status" style="width:auto" aria-label="Actualizar estado">
+            <% ['Propuesta', 'Confirmada', 'En tránsito', 'Completada', 'Cancelada'].forEach(function (status) { %>
+              <option value="<%= status %>" <%= consolidation.consolidation_status === status ? 'selected' : '' %>><%= status %></option>
+            <% }); %>
+          </select>
+          <button class="btn btn--primary btn--sm" type="submit">Actualizar estado</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar" style="justify-content:space-between">
+        <h2 style="font-size:1rem;margin:0">Guías incluidas</h2>
+        <span class="tiny muted">Al marcar En tránsito o Completada se actualizan las guías y pedidos asociados</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Guía</th><th>Pedido</th><th>Comprador</th><th>Paquetería</th><th>Costo</th><th>Estado</th></tr></thead>
+          <tbody>
+            <% if (!shipments.length) { %><tr><td colspan="6" class="muted">Esta consolidación no tiene guías.</td></tr><% } %>
+            <% shipments.forEach(function (shipment) { %>
+              <tr>
+                <td class="cell-main"><code class="tiny"><%= shipment.tracking_number %></code></td>
+                <td><a href="/pedido/<%= shipment.order_ID %>">#<%= shipment.order_ID %></a></td>
+                <td class="tiny"><%= shipment.buyer_name || shipment.buyer_email %></td>
+                <td class="tiny"><%= shipment.carrier_name %></td>
+                <td><%= format.money(shipment.shipping_cost) %></td>
+                <td><span class="status <%= format.statusClass(shipment.shipment_status) %>"><%= shipment.shipment_status %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

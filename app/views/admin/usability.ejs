@@ -1,0 +1,124 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'usabilidad' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Pruebas de usabilidad</h1>
+        <p>Resultados por sprint para validar tareas clave del marketplace.</p>
+      </div>
+    </div>
+
+    <% if (errors && errors.length) { %>
+      <div class="flash flash--error" role="alert"><span class="flash__icon">!</span><p><%= errors.join(' ') %></p></div>
+    <% } %>
+
+    <div class="kpi-grid">
+      <div class="kpi kpi--accent">
+        <div class="kpi__label">Tasa de éxito</div>
+        <div class="kpi__value"><%= summary && summary.completion !== null ? summary.completion : 0 %>%</div>
+        <div class="kpi__note">Tareas completadas sin ayuda</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Satisfacción media</div>
+        <div class="kpi__value"><%= summary && summary.satisfaction ? summary.satisfaction : '—' %> / 5</div>
+        <div class="kpi__note"><%= summary ? (summary.tests || 0) : 0 %> pruebas registradas</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Duración media</div>
+        <div class="kpi__value"><%= summary && summary.avg_seconds ? summary.avg_seconds : 0 %> s</div>
+        <div class="kpi__note">Por tarea evaluada</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi__label">Ayuda requerida</div>
+        <div class="kpi__value"><%= summary && summary.help_rate !== null ? summary.help_rate : 0 %>%</div>
+        <div class="kpi__note">Participantes que necesitaron apoyo</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.3fr .8fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <div class="table-wrap">
+        <div class="table-toolbar" style="justify-content:space-between">
+          <h2 style="font-size:1rem;margin:0">Bitácora de pruebas</h2>
+          <span class="tiny muted">Sprints 1 a 5</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Sprint</th><th>Tarea</th><th>Participante</th><th>Éxito</th><th>Duración</th><th>Ayuda</th><th>Nota</th></tr></thead>
+            <tbody>
+              <% if (!rows.length) { %><tr><td colspan="7" class="muted">Aún no hay pruebas registradas.</td></tr><% } %>
+              <% rows.forEach(function (test) { %>
+                <tr>
+                  <td class="cell-main">S<%= test.sprint %></td>
+                  <td class="tiny"><%= test.task_name %><span class="cell-sub"><%= format.date(test.test_date) %></span></td>
+                  <td class="tiny"><%= test.persona || test.email %></td>
+                  <td><span class="status <%= test.completed ? 'ok' : 'bad' %>"><%= test.completed ? 'Sí' : 'No' %></span></td>
+                  <td class="tiny"><%= test.duration_seconds %> s</td>
+                  <td><span class="status <%= test.help_needed ? 'warn' : 'ok' %>"><%= test.help_needed ? 'Sí' : 'No' %></span></td>
+                  <td><span class="badge badge--forest"><%= test.satisfaction_score %> / 5</span></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <form class="panel" action="/admin/usabilidad" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="panel__head"><h2>Registrar resultado</h2></div>
+        <div class="panel__body">
+          <div class="field">
+            <label for="userId">Participante</label>
+            <select class="select" id="userId" name="userId" required>
+              <option value="">Selecciona una cuenta</option>
+              <% users.forEach(function (account) { %>
+                <option value="<%= account.ID %>"><%= account.name || account.email %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="sprint">Sprint</label>
+              <select class="select" id="sprint" name="sprint">
+                <option value="1">Sprint 1</option>
+                <option value="2">Sprint 2</option>
+                <option value="3">Sprint 3</option>
+                <option value="4">Sprint 4</option>
+                <option value="5">Sprint 5</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="durationSeconds">Duración (s)</label>
+              <input class="input" id="durationSeconds" name="durationSeconds" type="number" min="0" max="100000" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="taskName">Tarea evaluada</label>
+            <input class="input" id="taskName" name="taskName" maxlength="150" placeholder="Ej. Completar una compra" required>
+          </div>
+          <div class="field">
+            <label for="satisfactionScore">Satisfacción (1–5)</label>
+            <select class="select" id="satisfactionScore" name="satisfactionScore">
+              <option value="5">5 · Excelente</option>
+              <option value="4">4 · Buena</option>
+              <option value="3">3 · Regular</option>
+              <option value="2">2 · Mala</option>
+              <option value="1">1 · Muy mala</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" name="completed"> La tarea se completó</label>
+          <label class="check"><input type="checkbox" name="helpNeeded"> Necesitó ayuda</label>
+          <div class="field">
+            <label for="feedback">Observaciones</label>
+            <textarea class="textarea" id="feedback" name="feedback" maxlength="1000" rows="2"></textarea>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit">Guardar resultado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

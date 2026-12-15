@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3a26"/><stop offset="1" stop-color="#d08a5f"/></linearGradient>
+  <radialGradient id="glow" cx="0.72" cy="0.18" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#ffffff" opacity="0.13"/></pattern>
+  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<rect width="800" height="600" fill="url(#dots)"/>
+<rect width="800" height="600" fill="url(#glow)"/>
+
+    <g>
+      <ellipse cx="400" cy="505" rx="160" ry="22" fill="#000" opacity="0.18"/>
+      <path d="M330 180 q70 -45 140 0 q-16 60 10 120 q40 80 20 150 q-20 60 -100 60 q-80 0 -100 -60 q-20 -70 20 -150 q26 -60 10 -120 z" fill="#a75d3b"/>
+      <path d="M330 180 q70 -45 140 0 q-16 60 10 120 q40 80 20 150 q-20 60 -100 60 q-80 0 -100 -60 q-20 -70 20 -150 q26 -60 10 -120 z" fill="none" stroke="#f7f0df" stroke-width="5" opacity="0.55"/>
+      <path d="M285 300 q115 45 230 0" fill="none" stroke="#f7f0df" stroke-width="8" opacity="0.8"/>
+      <path d="M290 380 q110 40 220 0" fill="none" stroke="#f7f0df" stroke-width="5" opacity="0.55"/>
+      <path d="M320 235 q80 30 160 0" fill="none" stroke="#f7f0df" stroke-width="5" opacity="0.45"/>
+      <path d="M180 470 q50 -120 120 -150" stroke="#f7f0df" stroke-width="4" fill="none" opacity="0.35"/>
+      <path d="M620 460 q-40 -110 -95 -140" stroke="#f7f0df" stroke-width="4" fill="none" opacity="0.3"/>
+      <circle cx="640" cy="170" r="54" fill="none" stroke="#f7f0df" stroke-width="3" opacity="0.4"/>
+      <circle cx="640" cy="170" r="30" fill="#f7f0df" opacity="0.14"/>
+    </g>
+</svg>

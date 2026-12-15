@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+
+<section class="section section--forest" style="padding-bottom:3.2rem">
+  <div class="shell" style="display:flex;gap:1.6rem;align-items:center;flex-wrap:wrap">
+    <img class="avatar avatar--xl" src="<%= artisan.profile_photo_url || '/img/artisans/a1.svg' %>" alt="Retrato de <%= artisan.first_name %>">
+    <div style="flex:1;min-width:240px">
+      <span class="eyebrow eyebrow--light"><%= artisan.region_name %>, <%= artisan.state %></span>
+      <h1 style="margin-bottom:.3rem"><%= artisan.workshop_name %></h1>
+      <p style="margin:0">
+        <%= artisan.first_name %> <%= artisan.last_name %> · <%= artisan.total_products %> pieza<%= artisan.total_products === 1 ? '' : 's' %> publicadas
+        <% if (artisan.verified) { %> · <span class="badge badge--ok">Taller verificado</span><% } %>
+      </p>
+    </div>
+    <a class="btn btn--gold" href="#piezas">Ver sus piezas</a>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell story-band">
+    <div>
+      <span class="eyebrow">Su historia</span>
+      <h2>El oficio detrás del taller</h2>
+      <p class="lede"><%= artisan.biography %></p>
+      <% if (artisan.cultural_story) { %>
+        <div class="panel" style="padding:1.1rem 1.2rem;margin-top:1.1rem">
+          <h3 style="font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted)">Historia cultural</h3>
+          <p style="margin:0;font-size:.92rem;color:var(--ink-soft)"><%= artisan.cultural_story %></p>
+        </div>
+      <% } %>
+    </div>
+    <div class="panel" style="padding:1.3rem">
+      <h3>Datos del taller</h3>
+      <table class="spec-table">
+        <tbody>
+          <tr><th>Región</th><td><%= artisan.region_name %></td></tr>
+          <tr><th>Estado</th><td><%= artisan.state %></td></tr>
+          <tr><th>Comisión de plataforma</th><td><%= artisan.commission_percent %>%</td></tr>
+          <tr><th>Verificación</th><td><%= artisan.verified ? 'Verificado el ' + format.date(artisan.verification_date) : 'En proceso' %></td></tr>
+          <tr><th>Miembro desde</th><td><%= format.date(artisan.creation_date) %></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="piezas">
+  <div class="shell">
+    <div class="section-title">
+      <div><span class="eyebrow">Catálogo del taller</span><h2>Piezas de <%= artisan.workshop_name %></h2></div>
+      <a class="link-arrow" href="/catalogo">Todo el catálogo</a>
+    </div>
+    <% if (!products.length) { %>
+      <div class="empty-state">
+        <h2>El taller aún no tiene piezas publicadas</h2>
+        <p>Vuelve pronto para conocer sus nuevos trabajos.</p>
+      </div>
+    <% } else { %>
+      <div class="product-grid">
+        <% products.forEach(function (product) { %>
+          <%- include('../partials/product-card', { product: product }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,107 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/account-nav', { active: 'direcciones' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div>
+        <h1>Mis direcciones</h1>
+        <p>Administra los lugares de entrega para tus compras.</p>
+      </div>
+    </div>
+
+    <% if (errors && errors.length) { %>
+      <div class="flash flash--error" role="alert"><span class="flash__icon">!</span><p><%= errors.join(' ') %></p></div>
+    <% } %>
+
+    <div style="display:grid;grid-template-columns:1.2fr .9fr;gap:1.2rem;align-items:start" class="profile-grid">
+      <div>
+        <% if (!addresses.length) { %>
+          <div class="empty-state" style="margin-bottom:1rem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <h2>Sin direcciones registradas</h2>
+            <p>Agrega una dirección para agilizar tus próximas compras.</p>
+          </div>
+        <% } else { %>
+          <div style="display:grid;gap:.9rem;margin-bottom:1.2rem">
+            <% addresses.forEach(function (address) { %>
+              <article class="panel" style="padding:1.1rem 1.2rem">
+                <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start">
+                  <div>
+                    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+                      <strong style="font-size:.92rem"><%= address.address_type %></strong>
+                      <% if (address.is_default) { %><span class="badge badge--forest">Predeterminada</span><% } %>
+                    </div>
+                    <p style="margin:.35rem 0 .2rem;font-size:.9rem"><%= address.street %> <%= address.ext_number %><% if (address.int_number) { %> int. <%= address.int_number %><% } %></p>
+                    <p class="tiny muted" style="margin:0"><%= address.neighborhood %>, CP <%= address.postal_code %><br><%= address.region_name %>, <%= address.state %></p>
+                    <% if (address.reference_notes) { %><p class="tiny muted" style="margin:.3rem 0 0">Referencias: <%= address.reference_notes %></p><% } %>
+                  </div>
+                  <form action="/mi-cuenta/direcciones/<%= address.ID %>/eliminar" method="post" data-confirm="¿Eliminar esta dirección?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="link-danger" type="submit">Eliminar</button>
+                  </form>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <form class="panel" action="/mi-cuenta/direcciones" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="panel__head"><h2>Nueva dirección</h2></div>
+        <div class="panel__body">
+          <div class="field">
+            <label for="regionId">Región</label>
+            <select class="select" id="regionId" name="regionId" required>
+              <option value="">Selecciona una región</option>
+              <% regions.forEach(function (region) { %>
+                <option value="<%= region.ID %>"><%= region.name %>, <%= region.state %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="addressType">Tipo</label>
+            <select class="select" id="addressType" name="addressType">
+              <option value="Envío">Envío</option>
+              <option value="Facturación">Facturación</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="street">Calle</label>
+            <input class="input" id="street" name="street" maxlength="150" required>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="extNumber">Núm. exterior</label>
+              <input class="input" id="extNumber" name="extNumber" maxlength="20" required>
+            </div>
+            <div class="field">
+              <label for="intNumber">Núm. interior</label>
+              <input class="input" id="intNumber" name="intNumber" maxlength="20">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="neighborhood">Colonia o barrio</label>
+              <input class="input" id="neighborhood" name="neighborhood" maxlength="120" required>
+            </div>
+            <div class="field">
+              <label for="postalCode">Código postal</label>
+              <input class="input" id="postalCode" name="postalCode" inputmode="numeric" maxlength="6" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="referenceNotes">Referencias</label>
+            <textarea class="textarea" id="referenceNotes" name="referenceNotes" maxlength="500" rows="2"></textarea>
+          </div>
+          <label class="check"><input type="checkbox" name="isDefault"> Usar como predeterminada</label>
+          <button class="btn btn--primary btn--block" type="submit">Guardar dirección</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

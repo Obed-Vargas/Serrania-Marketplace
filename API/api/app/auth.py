@@ -32,14 +32,16 @@ class TokenResponse(BaseModel):
 
 
 def _verify_password(plain_password: str, stored_password: str) -> bool:
-    if not stored_password:
+    if not stored_password or not stored_password.startswith("pbkdf2$"):
         return False
-    # Si coincide directamente (útil en pruebas locales)
-    if hmac.compare_digest(plain_password, stored_password):
-        return True
-    # Si en la BD viene guardado como SHA-256 hex (64 chars)
-    sha256_hex = hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
-    if hmac.compare_digest(sha256_hex, stored_password.lower()):
+    try:
+        _, iterations, salt_hex, digest_hex = stored_password.split("$")
+        if not 210_000 <= int(iterations) <= 2_000_000 or len(bytes.fromhex(salt_hex)) != 16 or len(digest_hex) != 64:
+            return False
+        digest = hashlib.pbkdf2_hmac("sha256", plain_password.encode(), bytes.fromhex(salt_hex), int(iterations), 32).hex()
+    except (ValueError, TypeError):
+        return False
+    if hmac.compare_digest(digest, digest_hex):
         return True
     return False
 

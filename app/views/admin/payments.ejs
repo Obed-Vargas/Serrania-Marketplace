@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+
+<div class="shell dash-layout">
+  <%- include('../partials/admin-nav', { active: 'pagos' }) %>
+
+  <div class="dash-content">
+    <div class="dash-head">
+      <div><h1>Pagos y transacciones</h1><p>Registro de cobros procesados por la pasarela en modo sandbox.</p></div>
+      <span class="badge badge--gold">Sandbox · sin cargos reales</span>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>Pedido</th><th>Comprador</th><th>Método</th><th>Pasarela</th><th>Monto</th><th>Estado</th><th>Referencia</th><th>Fecha</th></tr></thead>
+          <tbody>
+            <% if (!payments.length) { %><tr><td colspan="8" class="muted">Aún no hay pagos registrados.</td></tr><% } %>
+            <% payments.forEach(function (payment) { %>
+              <tr>
+                <td class="cell-main"><a href="/pedido/<%= payment.order_ID %>">#<%= payment.order_ID %></a></td>
+                <td class="tiny"><%= payment.buyer_name || payment.buyer_email %></td>
+                <td><%= payment.method_name %></td>
+                <td class="tiny"><%= payment.gateway %></td>
+                <td><%= format.money(payment.amount) %></td>
+                <td><span class="status <%= format.statusClass(payment.payment_status) %>"><%= payment.payment_status %></span></td>
+                <td class="tiny"><code><%= payment.external_reference %></code></td>
+                <td class="tiny"><%= format.datetime(payment.creation_date) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

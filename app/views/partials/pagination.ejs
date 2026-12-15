@@ -1,0 +1,15 @@
+<% if (pagination && pagination.pages > 1) { %>
+  <nav class="pagination" aria-label="Paginación">
+    <% if (pagination.page > 1) { %>
+      <a class="pagination__link" href="<%= pageUrl(pagination.page - 1) %>" rel="prev">← Anterior</a>
+    <% } else { %>
+      <span class="pagination__link is-disabled">← Anterior</span>
+    <% } %>
+    <span class="pagination__info">Página <strong><%= pagination.page %></strong> de <strong><%= pagination.pages %></strong></span>
+    <% if (pagination.page < pagination.pages) { %>
+      <a class="pagination__link" href="<%= pageUrl(pagination.page + 1) %>" rel="next">Siguiente →</a>
+    <% } else { %>
+      <span class="pagination__link is-disabled">Siguiente →</span>
+    <% } %>
+  </nav>
+<% } %>

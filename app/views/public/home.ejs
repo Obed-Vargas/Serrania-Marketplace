@@ -1,0 +1,223 @@
+<%- include('../partials/header') %>
+
+<section class="hero">
+  <div class="shell hero__inner">
+    <div>
+      <span class="eyebrow eyebrow--light">Sierra Norte de Puebla · Comercio justo</span>
+      <h1>El alma de la sierra, <em>hecha a mano</em> para tu casa.</h1>
+      <p class="hero__lede">
+        Textiles bordados, barro bruñido, madera tallada y café de altura. Cada pieza llega
+        con certificado de autenticidad y el nombre del taller que la creó.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--gold btn--lg" href="/catalogo">Explorar el catálogo</a>
+        <a class="btn btn--ghost btn--lg" href="/como-funciona">Conocer los talleres</a>
+      </div>
+      <div class="hero__stats">
+        <div class="hero__stat">
+          <strong><%= format.number(stats.products) %></strong>
+          <span>Piezas publicadas</span>
+        </div>
+        <div class="hero__stat">
+          <strong><%= format.number(stats.artisans) %></strong>
+          <span>Talleres activos</span>
+        </div>
+        <div class="hero__stat">
+          <strong><%= format.number(stats.regions) %></strong>
+          <span>Municipios y comunidades</span>
+        </div>
+        <div class="hero__stat">
+          <strong><%= format.number(stats.certificates) %></strong>
+          <span>Certificados emitidos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <div class="hero__collage">
+        <% const heroImages = (featured || []).slice(0, 3); %>
+        <% const fallbackImages = ['/img/products/p1.svg', '/img/products/p2.svg', '/img/products/p3.svg']; %>
+        <% for (let i = 0; i < 3; i++) { %>
+          <figure>
+            <img src="<%= heroImages[i] ? (heroImages[i].image_url || fallbackImages[i]) : fallbackImages[i] %>" alt="">
+          </figure>
+        <% } %>
+      </div>
+      <div class="hero__seal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9L3.5 8.2l5.9-.8z"/></svg>
+        <div>
+          <strong>Autenticidad verificada</strong>
+          <span>Escanea el QR de cada pieza y conoce a quien la hizo.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip">
+  <div class="shell trust-strip__grid">
+    <article>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div><strong>Pago protegido</strong><span>Pasarela en modo sandbox</span></div>
+    </article>
+    <article>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <div><strong>Envíos consolidados</strong><span>Rutas que cuidan el costo</span></div>
+    </article>
+    <article>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/></svg>
+      <div><strong>Precio justo</strong><span>Comisión clara para el taller</span></div>
+    </article>
+    <article>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div><strong>Soporte cercano</strong><span>Equipo en la Sierra Norte</span></div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-title">
+      <div>
+        <span class="eyebrow">Explora por oficio</span>
+        <h2>Categorías de la sierra</h2>
+        <p>Del telar de cintura al torno alfarero: encuentra la técnica que buscas.</p>
+      </div>
+      <a class="link-arrow" href="/catalogo">Ver todo el catálogo</a>
+    </div>
+
+    <div class="category-grid">
+      <% const catIcons = [
+        'M4 20l4-12 4 12M8 8l8 12M4 20h16',
+        'M7 3h10l2 6-7 12L5 9z',
+        'M4 18c4-8 12-8 16 0M8 10V6a4 4 0 018 0v4',
+        'M3 12h18M6 12v7h12v-7M9 12V7h6v5',
+        'M5 6h14v12H5zM9 6v12M15 6v12',
+        'M12 3v18M6 8c4 0 6 2 6 5M18 8c-4 0-6 2-6 5',
+        'M4 10h16v9H4zM8 10V7a4 4 0 018 0v3',
+        'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L4 10l6-1z'
+      ]; %>
+      <% categories.slice(0, 8).forEach(function (category, index) { %>
+        <a class="category-card" href="/catalogo?categoria=<%= category.ID %>" data-reveal>
+          <span class="category-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= catIcons[index % catIcons.length] %>"/></svg>
+          </span>
+          <h3><%= category.name %></h3>
+          <span><%= category.total %> <%= category.total === 1 ? 'pieza' : 'piezas' %></span>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="shell">
+    <div class="section-title">
+      <div>
+        <span class="eyebrow">Recién llegado del taller</span>
+        <h2>Piezas destacadas</h2>
+        <p>Seleccionadas por su técnica, su historia y el cuidado de cada detalle.</p>
+      </div>
+      <a class="link-arrow" href="/catalogo?sort=recent">Ver novedades</a>
+    </div>
+
+    <% if (featured && featured.length) { %>
+      <div class="product-grid">
+        <% featured.slice(0, 8).forEach(function (product) { %>
+          <%- include('../partials/product-card', { product: product }) %>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h2>Aún no hay piezas publicadas</h2>
+        <p>Los talleres están preparando su catálogo. Vuelve en un momento.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell story-band">
+    <div class="story-band__media" data-reveal>
+      <img src="/img/artisans/a1.svg" alt="Artesana bordando un textil tradicional">
+      <div class="story-band__quote">
+        «Cada puntada lleva el nombre de mi abuela. Vender en línea nos permitió quedarnos en la comunidad.»
+        <strong>Taller bordado de Tenango</strong>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow">Comercio con identidad</span>
+      <h2>Un marketplace que no borra el origen</h2>
+      <p class="lede">
+        Serranía conecta talleres de la Sierra Norte de Puebla con compradores de todo el país.
+        La plataforma cobra una comisión transparente, liquida al artesano y conserva su historia
+        en cada certificado de autenticidad.
+      </p>
+      <ul class="story-list">
+        <li>
+          <span class="story-list__num">1</span>
+          <div><strong>Compra directa</strong><p>Sin intermediarios: el precio que ves incluye el trabajo del taller.</p></div>
+        </li>
+        <li>
+          <span class="story-list__num">2</span>
+          <div><strong>Certificado con QR</strong><p>Cada pieza publicada genera un certificado verificable con la técnica y la comunidad de origen.</p></div>
+        </li>
+        <li>
+          <span class="story-list__num">3</span>
+          <div><strong>Logística consolidada</strong><p>Agrupamos guías por ruta para reducir costos y emisiones del último kilómetro.</p></div>
+        </li>
+      </ul>
+      <a class="btn btn--primary" href="/como-funciona" style="margin-top:1.4rem">Cómo funciona Serranía</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--forest">
+  <div class="shell">
+    <div class="section-title">
+      <div>
+        <span class="eyebrow eyebrow--light">Detrás de cada pieza</span>
+        <h2>Talleres verificados</h2>
+        <p>Conoce a las familias que mantienen vivos los oficios de la sierra.</p>
+      </div>
+      <a class="link-arrow" href="/artesanos" style="color:#bbf7d0">Todos los artesanos</a>
+    </div>
+
+    <div class="artisan-grid">
+      <% (artisans || []).forEach(function (artisan) { %>
+        <article class="artisan-card" data-reveal>
+          <div class="artisan-card__cover">
+            <img src="<%= artisan.cover_image || '/img/products/placeholder.svg' %>" alt="Piezas de <%= artisan.workshop_name %>" loading="lazy">
+            <img class="artisan-card__avatar" src="<%= artisan.profile_photo_url || '/img/artisans/a1.svg' %>" alt="" loading="lazy">
+          </div>
+          <div class="artisan-card__body">
+            <h3><a href="/artesano/<%= artisan.ID %>"><%= artisan.workshop_name %></a></h3>
+            <p class="artisan-card__region"><%= artisan.region_name %><% if (artisan.verified) { %> · <span class="badge badge--ok">Verificado</span><% } %></p>
+            <p><%= format.truncate(artisan.biography || '', 92) %></p>
+            <div class="artisan-card__foot">
+              <span class="tiny muted"><%= artisan.total_products %> piezas</span>
+              <a class="link-arrow" href="/artesano/<%= artisan.ID %>">Visitar taller</a>
+            </div>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="shell">
+    <div class="panel" style="padding:clamp(1.4rem,3vw,2.2rem);display:flex;gap:1.4rem;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div>
+        <h2 style="margin-bottom:.4rem">¿Tienes un taller artesanal?</h2>
+        <p class="muted" style="margin:0;max-width:60ch">Abre tu cuenta, publica tus piezas y recibe liquidaciones claras cada quincena. Nosotros nos encargamos del catálogo, los pagos y la logística.</p>
+      </div>
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+        <a class="btn btn--primary" href="/registro?rol=Artesano">Abrir mi taller</a>
+        <a class="btn btn--ghost" href="/como-funciona">Ver requisitos</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

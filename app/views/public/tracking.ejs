@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+
+<div class="shell page-head">
+  <nav class="breadcrumbs" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><span aria-current="page">Seguimiento</span></nav>
+  <h1>Sigue tu envío</h1>
+  <p class="lede" style="margin:0">Escribe el número de guía que recibiste al confirmar tu compra.</p>
+</div>
+
+<section class="section section--tight" style="padding-top:.5rem">
+  <div class="shell" style="max-width:760px">
+    <form class="panel" style="padding:1.2rem" action="/seguimiento" method="get">
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <input class="input" style="flex:1;min-width:220px" type="search" name="guia" value="<%= tracking %>" placeholder="Ej. SRN-12-3-A1B2C3" aria-label="Número de guía">
+        <button class="btn btn--primary" type="submit">Rastrear</button>
+      </div>
+    </form>
+
+    <% if (notFound) { %>
+      <div class="notice notice--warn" style="margin-top:1.2rem">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span>No encontramos la guía <strong><%= tracking %></strong>. Revisa que esté completa o contacta al taller.</span>
+      </div>
+    <% } %>
+
+    <% if (shipment) { %>
+      <div class="panel" style="margin-top:1.2rem">
+        <div class="panel__head">
+          <h2>Guía <%= shipment.tracking_number %></h2>
+          <span class="status <%= format.statusClass(shipment.shipment_status) %>"><%= shipment.shipment_status %></span>
+        </div>
+        <div class="panel__body">
+          <ol class="order-timeline">
+            <li class="is-done">Guía generada</li>
+            <li class="<%= ['Recolectada', 'En tránsito', 'Entregada'].includes(shipment.shipment_status) ? 'is-done' : '' %>">Recolectada</li>
+            <li class="<%= ['En tránsito', 'Entregada'].includes(shipment.shipment_status) ? 'is-done' : '' %>">En tránsito</li>
+            <li class="<%= shipment.shipment_status === 'Entregada' ? 'is-done' : '' %>">Entregada</li>
+          </ol>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>Pedido</th><td><a href="/pedido/<%= shipment.order_id %>">#<%= shipment.order_id %></a></td></tr>
+              <tr><th>Paquetería</th><td><%= shipment.carrier_name %></td></tr>
+              <tr><th>Destino</th><td><%= shipment.destination_region %>, <%= shipment.state %></td></tr>
+              <tr><th>Ruta</th><td><%= shipment.route_summary || 'Ruta directa del taller al comprador' %></td></tr>
+              <% if (shipment.consolidation_status) { %><tr><th>Consolidación</th><td><%= shipment.consolidation_status %></td></tr><% } %>
+              <% if (shipment.shipped_at) { %><tr><th>Salida</th><td><%= format.datetime(shipment.shipped_at) %></td></tr><% } %>
+              <% if (shipment.delivered_at) { %><tr><th>Entrega</th><td><%= format.datetime(shipment.delivered_at) %></td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel__foot">
+          <p class="tiny muted" style="margin:0">¿Dudas con tu entrega? Escribe a <a href="mailto:hola@serrania.mx">hola@serrania.mx</a> con tu número de guía.</p>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (!shipment && !notFound) { %>
+      <div class="panel" style="margin-top:1.2rem">
+        <div class="panel__body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+          <div>
+            <strong style="display:block;font-size:.86rem">1. Compra</strong>
+            <p class="tiny muted" style="margin:.2rem 0 0">Recibes la confirmación con el resumen del pedido.</p>
+          </div>
+          <div>
+            <strong style="display:block;font-size:.86rem">2. Preparación</strong>
+            <p class="tiny muted" style="margin:.2rem 0 0">Cada taller prepara su pieza y se genera la guía por ruta.</p>
+          </div>
+          <div>
+            <strong style="display:block;font-size:.86rem">3. Entrega</strong>
+            <p class="tiny muted" style="margin:.2rem 0 0">Sigues la guía en tiempo real hasta tu puerta.</p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
